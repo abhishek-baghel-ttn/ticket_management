@@ -1,0 +1,103 @@
+# Architectural Decisions
+
+## ADR-001: Split Settings Module
+
+**Decision**: Use `base.py`, `development.py`, `production.py`, `test.py` settings split.
+
+**Why**: Keeps shared config DRY while allowing environment-specific overrides. Test settings use SQLite to avoid MySQL dependency in CI.
+
+## ADR-002: Layered App Architecture
+
+**Decision**: Each app uses `models → selectors → services → serializers → views`.
+
+**Why**: Separates read/write concerns, keeps views thin, makes business logic testable in isolation. Aligns with Django community best practices for larger projects.
+
+## ADR-003: src/ Layout
+
+**Decision**: Place all application code under `src/` with `manage.py` at project root.
+
+**Why**: Prevents accidental imports from project root. Standard pattern for modern Python packaging.
+
+## ADR-004: JWT Authentication via SimpleJWT
+
+**Decision**: Use `djangorestframework-simplejwt` for login and API authentication. All ticket and comment endpoints require a valid JWT.
+
+**Why**: Stateless auth suits the DRF API + Alpine.js AJAX pattern. Login uses seeded user credentials — no registration flow. Access/refresh token rotation is already configured.
+
+## ADR-005: MySQL for Production, SQLite for Tests
+
+**Decision**: MySQL in development/production; SQLite in-memory for pytest.
+
+**Why**: MySQL matches production requirements. SQLite in tests avoids external dependencies and runs faster.
+
+## ADR-006: drf-spectacular for OpenAPI
+
+**Decision**: Use `drf-spectacular` instead of deprecated `coreapi` schema generation.
+
+**Why**: Actively maintained, generates OpenAPI 3.0 schema, provides Swagger UI and ReDoc out of the box.
+
+## ADR-007: Server-Rendered Frontend
+
+**Decision**: Django Templates + TailwindCSS + Alpine.js (no React/Vue).
+
+**Why**: Keeps frontend simple and co-located with backend. Alpine.js provides interactivity without a build-heavy SPA framework. AJAX calls to DRF APIs with JWT Bearer tokens.
+
+## ADR-008: Consistent API Error Format
+
+**Decision**: Custom exception handler wraps all DRF errors in `{success: false, errors: {...}}`.
+
+**Why**: Predictable error structure for frontend consumers and API clients.
+
+## ADR-009: Incremental Milestone Development
+
+**Decision**: Build incrementally — scaffolding, data layer, backend API, frontend, testing.
+
+**Why**: Each milestone is reviewable and deployable. Reduces risk of over-engineering early.
+
+## ADR-010: Ticket Status State Machine in Service Layer
+
+**Decision**: Enforce ticket status transitions in `services.py`, not in models or views.
+
+**Why**: Business rules belong in the service layer. Keeps models as pure schema and makes transition logic unit-testable.
+
+## ADR-011: Seeded Users with Login (No Registration UI)
+
+**Decision**: User accounts are created via seed command or fixture. Users log in with email + password to obtain a JWT. No self-service registration or user-management UI.
+
+**Why**: Matches the project requirement for pre-defined internal users while still enforcing authenticated access for all ticket operations.
+
+## ADR-012: Comment as Ticket Sub-resource
+
+**Decision**: Comments live in `apps.tickets` as a related model. API exposed as `/api/v1/tickets/{id}/comments/`.
+
+**Why**: Comments are tightly coupled to tickets. A separate app adds unnecessary complexity.
+
+## ADR-013: CSV Export Scoped to Authenticated User
+
+**Decision**: Export endpoint returns only tickets where `created_by` equals the authenticated user.
+
+**Why**: Users export their own tickets. Authentication via JWT makes ownership unambiguous.
+
+## ADR-014: Priority Field on Tickets
+
+**Decision**: Add a `priority` field with choices (e.g. `low`, `medium`, `high`, `critical`).
+
+**Why**: Required by the domain spec. Also serves as a filter dimension on the ticket list.
+
+## ADR-015: snake_case Naming Convention
+
+**Decision**: All Python code, model fields, API JSON keys, and database columns use snake_case.
+
+**Why**: Django and Python convention. External specs may use camelCase conceptually; the codebase does not.
+
+## ADR-016: Filter by Status and Priority
+
+**Decision**: Ticket list endpoint supports filtering by `status` and `priority` via `django-filter`.
+
+**Why**: Satisfies the search/filter requirement. Extensible to full-text search later.
+
+## ADR-017: Artifacts Folder for Lifecycle Documentation
+
+**Decision**: Workflow documentation (requirements, prompt history, reflection) lives in `artifacts/`. Lifecycle Cursor skills in `.cursor/skills/` map to `artifacts/ai-prompts/` for prompt logging.
+
+**Why**: Matches submission structure. Application docs in `docs/` stay focused on the product. Skills guide workflow activities; rules hold coding conventions.
