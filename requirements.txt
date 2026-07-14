@@ -1,0 +1,8 @@
+django>=5.2,<5.3
+djangorestframework>=3.15,<4
+djangorestframework-simplejwt>=5.4,<6
+django-filter>=24,<26
+drf-spectacular>=0.28,<1
+mysqlclient>=2.2,<3
+python-dotenv>=1.0,<2
+gunicorn>=23,<24

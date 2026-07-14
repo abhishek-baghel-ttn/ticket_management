@@ -1,0 +1,94 @@
+[project]
+name = "ticket-management"
+version = "0.1.0"
+description = "Ticket management system with Django REST Framework"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.15,<4",
+    "djangorestframework-simplejwt>=5.4,<6",
+    "django-filter>=24,<26",
+    "drf-spectacular>=0.28,<1",
+    "mysqlclient>=2.2,<3",
+    "python-dotenv>=1.0,<2",
+    "gunicorn>=23,<24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-django>=4.9,<5",
+    "ruff>=0.9,<1",
+    "black>=25,<26",
+    "isort>=6,<7",
+    "pre-commit>=4,<5",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+    | \.venv
+    | migrations
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+src_paths = ["src"]
+known_first_party = ["apps", "config"]
+skip = ["migrations"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "C4",
+    "UP",
+    "DJ",
+    "S",
+    "T20",
+]
+ignore = [
+    "S101",   # assert allowed in tests
+    "S105",   # hardcoded password in dev settings
+    "DJ001",  # null=True on string fields — deferred to model design
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/settings/*.py" = ["S105", "S104", "F405", "F403"]
+"**/tests/**/*.py" = ["S101", "S106"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["src"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "-ra --strict-markers --tb=short"
+markers = [
+    "integration: integration tests requiring database",
+    "slow: slow-running tests",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/migrations/*", "*/tests/*"]
