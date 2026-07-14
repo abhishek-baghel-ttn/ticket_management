@@ -1,0 +1,47 @@
+---
+description: Documentation maintenance guidelines
+globs: "docs/**"
+alwaysApply: false
+---
+
+# Documentation Guidelines
+
+## Application Docs (`docs/`)
+
+| File | Update When |
+|------|------------|
+| `docs/PROJECT.md` | Tech stack or structure changes |
+| `docs/ARCHITECTURE.md` | Architecture or app responsibilities change |
+| `docs/PROJECT_STATUS.md` | Every significant milestone |
+| `docs/DECISIONS.md` | New architectural decision is made |
+
+## Lifecycle Artifacts (`artifacts/`)
+
+Planning, design, testing, prompt history, and reflection live in `artifacts/` — see `05-ai-workflow.mdc` for full structure.
+
+Use lifecycle skills (`.cursor/skills/`) when updating artifacts.
+
+## Style
+
+- Keep documentation concise — no filler.
+- Use tables and lists over long paragraphs.
+- Do not duplicate information across files.
+- Application docs (`docs/`) separate from lifecycle artifacts (`artifacts/`).
+
+## PROJECT_STATUS.md
+
+Always update after completing a milestone:
+
+1. Mark completed items with `[x]`.
+2. Update "Next Tasks" section.
+3. Note any convention changes.
+
+## DECISIONS.md
+
+Use ADR format:
+
+```
+## ADR-NNN: Title
+**Decision**: What was decided.
+**Why**: Rationale and trade-offs.
+```

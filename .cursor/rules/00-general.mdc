@@ -1,0 +1,42 @@
+---
+description: General project principles and engineering standards
+alwaysApply: true
+---
+
+# General Principles
+
+- Prefer simplicity over cleverness.
+- Follow Django best practices and PEP 8.
+- Use Python type hints on all functions.
+- Keep functions small and readable.
+- Never over-engineer or introduce unnecessary abstractions.
+- Never silently delete existing code.
+- Never fabricate APIs or business requirements.
+- If requirements are unclear, ask questions instead of assuming.
+- Work incrementally — explain approach before implementing.
+- Keep changes minimal and reviewable.
+
+## Architecture Layers
+
+| Layer | File | Responsibility |
+|-------|------|---------------|
+| Schema | `models.py` | Database schema only |
+| Reads | `selectors.py` | ORM queries, QuerySets |
+| Writes | `services.py` | Business logic, transactions |
+| I/O | `serializers.py` | Validation, serialization |
+| HTTP | `views.py` | Thin orchestration only |
+
+Never place business logic in views.
+
+## Git & Commits
+
+- Small, logical commits — one concern per commit.
+- Format: `<type>: <summary>` — types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `config`.
+- Describe *why* in the body when non-obvious.
+- Run `make lint` and `make test` before committing.
+- Never commit `.env` or secrets.
+- Branch naming: `feat/<description>`, `fix/<description>`.
+
+## Lifecycle Skills
+
+Use `.cursor/skills/` for workflow activities (planning, design, implementation, testing, debugging, code-review, documentation, update-project-status). Log prompt sessions in `artifacts/ai-prompts/`.

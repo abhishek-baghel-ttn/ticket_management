@@ -1,0 +1,86 @@
+---
+description: AI-assisted development workflow and artifact structure
+alwaysApply: true
+---
+
+# AI Workflow
+
+## Incremental Development
+
+Work by milestone (M1–M5). Do not generate the complete application at once.
+
+For every significant implementation:
+
+1. **Explain** approach, assumptions, trade-offs, and risks.
+2. **Implement** the code.
+3. **Validate** with lint and tests.
+4. **Update artifacts** (see below).
+5. **Suggest** commit message (do not commit unless asked).
+
+## Repository Artifact Structure
+
+Lifecycle documentation lives in `artifacts/` (not mixed with app docs in `docs/`):
+
+```
+artifacts/
+  requirements-analysis.md
+  acceptance-criteria.md
+  implementation-plan.md
+  design-notes.md
+  api-contract.md
+  data-model.md
+  ui-flow.md
+  test-strategy.md
+  test-results.md
+  debugging-notes.md
+  code-review-notes.md
+  review-fixes.md
+  pr-description.md
+  reflection.md
+  ai-prompts/
+    planning.md
+    design.md
+    implementation.md
+    testing.md
+    debugging.md
+    code-review.md
+    documentation.md
+  tool-specific/cursor-workflow/
+```
+
+Application docs stay in `docs/` (PROJECT, ARCHITECTURE, DECISIONS, PROJECT_STATUS).
+
+## Lifecycle Skills
+
+| Activity | Skill | Prompt log |
+|----------|-------|------------|
+| Planning | `.cursor/skills/planning/` | `artifacts/ai-prompts/planning.md` |
+| Design | `.cursor/skills/design/` | `artifacts/ai-prompts/design.md` |
+| Implementation | `.cursor/skills/implementation/` | `artifacts/ai-prompts/implementation.md` |
+| Testing | `.cursor/skills/testing/` | `artifacts/ai-prompts/testing.md` |
+| Debugging | `.cursor/skills/debugging/` | `artifacts/ai-prompts/debugging.md` |
+| Code review | `.cursor/skills/code-review/` | `artifacts/ai-prompts/code-review.md` |
+| Documentation | `.cursor/skills/documentation/` | `artifacts/ai-prompts/documentation.md` |
+| Status update | `.cursor/skills/update-project-status/` | — |
+
+## Prompt History Format
+
+Each entry in `artifacts/ai-prompts/*.md`:
+
+```markdown
+## Session YYYY-MM-DD — [topic]
+
+### Prompt (summary)
+### AI response (summary)
+### Accepted
+### Changed
+### Rejected (and why)
+```
+
+## What AI Should Not Do
+
+- Generate entire apps in one pass.
+- Skip explaining architectural decisions.
+- Introduce dependencies without justification.
+- Delete existing code without explicit instruction.
+- Fabricate business requirements.

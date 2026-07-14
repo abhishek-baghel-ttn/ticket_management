@@ -1,0 +1,63 @@
+---
+description: Python, Django, and DRF coding conventions
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python, Django & DRF Conventions
+
+## Code Style
+
+- Format with Black (line length 88).
+- Sort imports with isort (profile: black).
+- All imports at top of file (except to avoid circular imports).
+- Lint with Ruff (includes Django rules).
+- Python type hints on all functions; snake_case everywhere.
+- Docstrings only where logic is non-obvious.
+
+## Models
+
+- Database schema only — no business logic beyond `__str__`.
+- Use `BigAutoField`, proper FKs, indexes, and constraints.
+- Generate migrations via `manage.py makemigrations` — never hand-write.
+- Prefer `blank=True, default=""` over `null=True` on CharField/TextField.
+
+## Selectors
+
+- All ORM read/query logic lives here.
+- Use `select_related` / `prefetch_related` to avoid N+1.
+- Return QuerySets or model instances — never mutate.
+
+## Services
+
+- Business logic and write operations.
+- Wrap multi-step writes in `@transaction.atomic`.
+- Raise domain-specific exceptions for rule violations (e.g. invalid status transition).
+
+## Views (DRF)
+
+- Thin orchestration: validate → service/selector → serialize → respond.
+- No complex ORM queries in views.
+- Apply explicit permission classes (`IsAuthenticated` on protected endpoints).
+- Delegate creates/updates to services via `perform_create` / `perform_update`.
+
+## API Conventions
+
+- Prefix: `/api/v1/`
+- Auth: JWT Bearer via SimpleJWT (`/api/v1/auth/token/`, `/api/v1/auth/token/refresh/`)
+- Pagination: PageNumberPagination, page size 20
+- Error format: `{"success": false, "errors": {...}}`
+- JSON field names in snake_case
+- OpenAPI: `/api/schema/`, Swagger UI at `/api/docs/`
+
+## Settings
+
+- Split config in `config/settings/` (base, development, production, test).
+- Secrets via environment variables only — never hardcode.
+
+## Common Mistakes
+
+- Business logic in models, serializers, or views.
+- Forgetting to register new apps in `LOCAL_APPS`.
+- Missing `select_related`/`prefetch_related` on list endpoints.
+- Serializer used for domain rules instead of input validation only.

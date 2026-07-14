@@ -1,0 +1,62 @@
+---
+description: Testing conventions with pytest
+globs: "**/tests/**/*.py"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Framework
+
+- pytest with pytest-django.
+- Test settings: `config.settings.test` (SQLite in-memory).
+- Shared fixtures in root `conftest.py`; app fixtures in `apps/<app>/tests/conftest.py`.
+
+## Priority Tests (Mandatory)
+
+- **State machine integration tests**: valid transitions succeed; invalid transitions rejected.
+- API endpoints: status codes, response shape, auth enforcement.
+- Serializer validation: required fields, constraints.
+- Service layer business rules.
+- Permission enforcement (unauthenticated → 401/403).
+
+## What Not to Test
+
+- Django/DRF framework internals.
+- Trivial getters/setters.
+- Third-party library behavior.
+
+## Patterns
+
+```python
+@pytest.fixture
+def authenticated_client(api_client, user):
+    api_client.force_authenticate(user=user)
+    return api_client
+
+@pytest.mark.django_db
+def test_invalid_transition_open_to_closed(ticket):
+    ticket.status = Ticket.Status.OPEN
+    ticket.save()
+    with pytest.raises(InvalidTransitionError):
+        transition_ticket(ticket, Ticket.Status.CLOSED)
+```
+
+## Naming
+
+- Files: `test_<module>.py`
+- Functions: `test_<behavior>_<expected_outcome>`
+- Mark integration tests with `@pytest.mark.integration`.
+
+## Running
+
+```bash
+make test
+pytest -k "transition"
+pytest -x --lf
+```
+
+## After Testing
+
+- Log results in `artifacts/test-results.md`.
+- Append prompt session to `artifacts/ai-prompts/testing.md`.

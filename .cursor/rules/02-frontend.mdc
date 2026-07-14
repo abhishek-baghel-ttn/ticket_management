@@ -1,0 +1,48 @@
+---
+description: Frontend conventions for Django templates, TailwindCSS, and Alpine.js
+globs: "**/*.{html,css,js}"
+alwaysApply: false
+---
+
+# Frontend Conventions
+
+## Stack
+
+- Django Templates for server-rendered pages.
+- TailwindCSS for styling.
+- Alpine.js for client-side interactivity only.
+- No React, Vue, or SPA frameworks.
+
+## Templates
+
+- Extend a base layout template.
+- Keep logic in views, not templates.
+- Use Django template tags for formatting — no raw Python.
+- Use `x-cloak` on Alpine-controlled elements to prevent flash of unstyled content.
+
+## JavaScript
+
+- Keep JavaScript minimal; place in `src/static/js/` and include via `{% static %}`.
+- Alpine.js for toggles, modals, form interactivity, loading states.
+- AJAX calls hit DRF API endpoints — do not duplicate business logic on the client.
+- Attach JWT as `Authorization: Bearer <token>` on every API request.
+- On 401 response, redirect to login.
+
+## Auth Flow (Frontend)
+
+1. Login page posts credentials to `/api/v1/auth/token/`.
+2. Store access token in JS (sessionStorage or Alpine state).
+3. Pass token on all subsequent `fetch()` calls.
+4. Refresh via `/api/v1/auth/token/refresh/` when expired.
+
+## Styling
+
+- Use Tailwind utility classes.
+- Avoid custom CSS unless Tailwind cannot express the design.
+- Mobile-first responsive design.
+
+## Do Not
+
+- Embed large `<script>` blocks inline in templates.
+- Build client-side routing or state management with Alpine.
+- Use jQuery or other legacy libraries.
