@@ -9,3 +9,43 @@ def api_client():
     from rest_framework.test import APIClient
 
     return APIClient()
+
+
+@pytest.fixture
+def requestor_user(db):
+    """Return a requestor user."""
+    from apps.users.models import User
+
+    return User.objects.create_user(
+        email="requestor@test.com",
+        name="Test Requestor",
+        password="testpass123",
+        role=User.Role.REQUESTOR,
+    )
+
+
+@pytest.fixture
+def agent_user(db):
+    """Return an agent user."""
+    from apps.users.models import User
+
+    return User.objects.create_user(
+        email="agent@test.com",
+        name="Test Agent",
+        password="testpass123",
+        role=User.Role.AGENT,
+    )
+
+
+@pytest.fixture
+def admin_user(db):
+    """Return an admin user."""
+    from apps.users.models import User
+
+    return User.objects.create_user(
+        email="admin@test.com",
+        name="Test Admin",
+        password="testpass123",
+        role=User.Role.ADMIN,
+        is_staff=True,
+    )
