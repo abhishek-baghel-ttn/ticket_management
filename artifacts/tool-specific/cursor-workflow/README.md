@@ -32,7 +32,7 @@ Cursor IDE with project rules (`.cursor/rules/`) and lifecycle skills (`.cursor/
 | `implementation` | Code generation |
 | `testing` | Test writing and results |
 | `debugging` | Issue investigation |
-| `code-review` | Review before commit |
+| `code-review-and-commit` | Review changes; commit in small functional groups when clean |
 | `documentation` | Doc and artifact updates |
 | `update-project-status` | Milestone progress tracking |
 
