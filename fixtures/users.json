@@ -1,0 +1,68 @@
+[
+  {
+    "model": "users.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$J1ZrsGn5kdUvOc8PEUtYOV$y1/qjzLJ4S1yBN26CXyczZY27dAbYKiwbh8gohFwk4U=",
+      "last_login": null,
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z",
+      "name": "Emily Carter",
+      "email": "requestor@example.com",
+      "role": "requestor",
+      "archive_status": false,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "created_by": null,
+      "updated_by": null,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$J1ZrsGn5kdUvOc8PEUtYOV$y1/qjzLJ4S1yBN26CXyczZY27dAbYKiwbh8gohFwk4U=",
+      "last_login": null,
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z",
+      "name": "Marcus Johnson",
+      "email": "agent@example.com",
+      "role": "agent",
+      "archive_status": false,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "created_by": null,
+      "updated_by": null,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$J1ZrsGn5kdUvOc8PEUtYOV$y1/qjzLJ4S1yBN26CXyczZY27dAbYKiwbh8gohFwk4U=",
+      "last_login": null,
+      "is_superuser": false,
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z",
+      "name": "Sarah Mitchell",
+      "email": "admin@example.com",
+      "role": "admin",
+      "archive_status": false,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "created_by": null,
+      "updated_by": null,
+      "groups": [],
+      "user_permissions": []
+    }
+  }
+]

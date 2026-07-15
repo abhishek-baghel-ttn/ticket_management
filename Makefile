@@ -40,3 +40,6 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+seed:
+	python manage.py seed_users
