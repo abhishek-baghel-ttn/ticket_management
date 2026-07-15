@@ -9,8 +9,9 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 ## Current Architecture
 
 - **Settings**: Split into `base`, `development`, `production`, `test`
-- **Apps**: `users` and `tickets` (shell only — no models yet)
+- **Apps**: `core` (shared base model), `users`, `tickets`
 - **Auth**: JWT via SimpleJWT; seeded users; login required; no registration UI
+- **Roles**: `requestor`, `agent`, `admin` — permission checks in `permissions.py`, ticket queries in `tickets/selectors.py`
 - **API**: DRF with pagination, filtering, OpenAPI schema
 - **Naming**: snake_case throughout Python and API JSON
 - **Error handling**: Custom exception handler in `config/exceptions.py`
@@ -37,22 +38,24 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 - [x] Documentation aligned to domain spec (PROJECT, ARCHITECTURE, DECISIONS)
 - [x] App shells (`users`, `tickets`) with placeholder tests
 
-### M2 — Data Layer (Next)
+### M2 — Data Layer ✅
 
-- [ ] Custom User model (`name`, `email`, `role`)
-- [ ] Ticket model (`title`, `description`, `priority`, `status`, `assigned_to`, `created_by`)
-- [ ] Comment model (`ticket`, `message`, `created_by`)
-- [ ] Database migrations
-- [ ] Seed users management command / fixture
+- [x] `SystemBaseModel` with audit fields and `archive_status` soft delete
+- [x] Custom User model (`name`, `email`, `role`: requestor/agent/admin)
+- [x] Ticket model (`title`, `description`, `priority`, `status`, `assigned_to`)
+- [x] Comment model (`ticket`, `message`)
+- [x] Role permission helpers (`apps/users/permissions.py`)
+- [x] Database migrations
+- [x] Seed users fixture and `seed_users` management command
 
-### M3 — Backend API
+### M3 — Backend API (Next)
 
 - [ ] JWT login and refresh endpoints
 - [ ] Ticket CRUD with filtering (status, priority)
 - [ ] Comment CRUD (nested under tickets)
 - [ ] Status state machine service
 - [ ] CSV export endpoint
-- [ ] Permissions (`IsAuthenticated`)
+- [ ] Role-based permissions wired in DRF
 
 ### M4 — Frontend
 
@@ -70,7 +73,7 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 
 ## Next Tasks
 
-1. Implement custom User model with `name`, `email`, `role`
-2. Implement Ticket and Comment models with snake_case fields
-3. Create `seed_users` management command
-4. Build JWT login flow and wire auth URLs
+1. Build JWT login flow and wire auth URLs
+2. Implement ticket selectors, services, serializers, and views
+3. Enforce role-based permissions in API layer
+4. Add status state machine service

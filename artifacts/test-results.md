@@ -1,21 +1,19 @@
 # Test Results
 
-## Latest Run
+## M2 — Data Layer (2026-07-15)
 
-Date:
-Command: `make test`
-Result:
+```bash
+make test
+# 18 passed
+make lint
+# passed
+```
 
-## Summary
+Coverage:
 
-| Suite | Passed | Failed | Notes |
-|-------|--------|--------|-------|
-| | | | |
-
-## Failures (if any)
-
-### Test name
-
-- Expected:
-- Actual:
-- Resolution:
+- `SystemBaseModel` active/all_objects managers
+- User model and role helpers
+- Ticket and Comment models
+- Role permission helpers (requestor, agent, admin)
+- Ticket selectors (visibility and export scoping)
+- `seed_users` management command

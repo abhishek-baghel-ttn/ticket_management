@@ -22,15 +22,20 @@ User 1──* Comment (created_by)
 
 | Model | Key fields |
 |-------|-----------|
-| `User` | `name`, `email`, `role` |
+| `User` | `name`, `email`, `role` (`requestor`, `agent`, `admin`) |
 | `Ticket` | `title`, `description`, `priority`, `status`, `assigned_to`, `created_by` |
 | `Comment` | `ticket`, `message`, `created_by` |
 
 ## App Responsibilities
 
+### `apps.core`
+
+- `SystemBaseModel` abstract base with audit fields and `archive_status` soft delete
+
 ### `apps.users`
 
-- Custom user model (`name`, `email`, `role`)
+- Custom user model (`name`, `email`, `role`: requestor, agent, admin)
+- Role permission checks in `permissions.py`; ticket query scoping in `tickets/selectors.py`
 - Seeded via management command or fixture — no registration UI
 - JWT login endpoint (`/api/v1/auth/token/`) and token refresh
 - Email-based authentication

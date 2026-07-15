@@ -53,7 +53,20 @@ make test      # Run pytest
 make lint      # Run ruff
 make format    # Run black, isort, ruff format
 make migrate   # Run migrations
+make seed      # Seed development users
 ```
+
+## Seeded Users
+
+After running `make seed` (or `python manage.py seed_users`):
+
+| Email | Name | Role | Password |
+|-------|------|------|----------|
+| requestor@example.com | Emily Carter | requestor | changeme123 |
+| agent@example.com | Marcus Johnson | agent | changeme123 |
+| admin@example.com | Sarah Mitchell | admin | changeme123 |
+
+Use these credentials for local development and JWT login once M3 is implemented.
 
 ## Project Structure
 
@@ -61,7 +74,8 @@ make migrate   # Run migrations
 src/
   config/          # Django project settings and URLs
   apps/
-    users/         # Seeded user model, JWT login
+    core/          # SystemBaseModel and shared infrastructure
+    users/         # Seeded user model, JWT login, role permissions
     tickets/       # Tickets, comments, status machine, CSV export
 docs/              # Application architecture and documentation
 artifacts/         # Lifecycle docs, prompt history, submission artifacts
@@ -76,7 +90,7 @@ See [docs/PROJECT.md](docs/PROJECT.md) for full details.
 | Milestone | Scope |
 |-----------|-------|
 | M1 | Scaffolding (done) |
-| M2 | Models, migrations, seed users |
+| M2 | Models, migrations, seed users (done) |
 | M3 | Backend API (JWT, CRUD, comments, CSV) |
 | M4 | Frontend templates |
 | M5 | Integration and API tests |

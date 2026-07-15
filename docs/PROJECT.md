@@ -26,7 +26,7 @@ All Python code uses **snake_case** naming (Django convention). PDF field names 
 
 | Entity | Fields |
 |--------|--------|
-| **User** | `id`, `name`, `email`, `role` — seeded via fixture or management command |
+| **User** | `id`, `name`, `email`, `role` (`requestor`, `agent`, `admin`) — seeded via fixture or management command |
 | **Ticket** | `id`, `title`, `description`, `priority`, `status`, `assigned_to`, `created_by`, `created_at`, `updated_at` |
 | **Comment** | `id`, `ticket`, `message`, `created_by`, `created_at` |
 

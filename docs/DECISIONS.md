@@ -101,3 +101,15 @@
 **Decision**: Workflow documentation (requirements, prompt history, reflection) lives in `artifacts/`. Lifecycle Cursor skills in `.cursor/skills/` map to `artifacts/ai-prompts/` for prompt logging.
 
 **Why**: Matches submission structure. Application docs in `docs/` stay focused on the product. Skills guide workflow activities; rules hold coding conventions.
+
+## ADR-018: SystemBaseModel with Soft Delete
+
+**Decision**: All domain models inherit `SystemBaseModel` with `created_at`, `updated_at`, `created_by`, `updated_by`, and `archive_status`. Default manager excludes archived records; `all_objects` includes all.
+
+**Why**: Consistent audit trail and soft-delete pattern across entities without duplicating fields per model.
+
+## ADR-019: Three-role RBAC (requestor, agent, admin)
+
+**Decision**: User `role` is one of `requestor`, `agent`, or `admin`. Permission helpers in `apps/users/permissions.py` define access rules. Requestors are scoped to own tickets; agents act on assigned tickets; admins have full operational access.
+
+**Why**: Requestors and agents serve different purposes in a support workflow. Storing roles on the user model and centralizing checks prepares M3 API enforcement without Django Groups complexity.
