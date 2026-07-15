@@ -2,13 +2,15 @@
 
 import pytest
 
-from apps.tickets.models import Ticket
+from apps.tickets.models import Comment, Ticket
 from apps.users.models import User
 from apps.users.permissions import (
+    user_can_archive_comment,
     user_can_archive_ticket,
     user_can_change_status,
     user_can_comment_on_ticket,
     user_can_reassign_ticket,
+    user_can_update_comment,
     user_can_update_ticket,
     user_can_view_ticket,
 )
@@ -101,3 +103,27 @@ def test_agent_can_comment_on_assigned_ticket_only(
     """Agents can comment only on tickets assigned to them."""
     assert user_can_comment_on_ticket(agent_user, assigned_ticket) is True
     assert user_can_comment_on_ticket(agent_user, requestor_ticket) is False
+
+
+@pytest.fixture
+def requestor_comment(requestor_user: User, requestor_ticket: Ticket) -> Comment:
+    """Comment authored by the requestor."""
+    return Comment.objects.create(
+        ticket=requestor_ticket,
+        message="Requestor comment",
+        created_by=requestor_user,
+    )
+
+
+@pytest.mark.django_db
+def test_author_or_admin_can_update_and_archive_comment(
+    requestor_user: User,
+    admin_user: User,
+    agent_user: User,
+    requestor_comment: Comment,
+) -> None:
+    """Comment authors and admins may update or archive comments."""
+    assert user_can_update_comment(requestor_user, requestor_comment) is True
+    assert user_can_archive_comment(requestor_user, requestor_comment) is True
+    assert user_can_update_comment(admin_user, requestor_comment) is True
+    assert user_can_update_comment(agent_user, requestor_comment) is False
