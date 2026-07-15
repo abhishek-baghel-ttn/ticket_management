@@ -39,4 +39,4 @@ Never place business logic in views.
 
 ## Lifecycle Skills
 
-Use `.cursor/skills/` for workflow activities (planning, design, implementation, testing, debugging, code-review, documentation, update-project-status). Log prompt sessions in `artifacts/ai-prompts/`.
+Use `.cursor/skills/` for workflow activities (planning, design, implementation, testing, debugging, code-review-and-commit, documentation, update-project-status). Log prompt sessions in `artifacts/ai-prompts/`.

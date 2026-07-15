@@ -59,7 +59,7 @@ Application docs stay in `docs/` (PROJECT, ARCHITECTURE, DECISIONS, PROJECT_STAT
 | Implementation | `.cursor/skills/implementation/` | `artifacts/ai-prompts/implementation.md` |
 | Testing | `.cursor/skills/testing/` | `artifacts/ai-prompts/testing.md` |
 | Debugging | `.cursor/skills/debugging/` | `artifacts/ai-prompts/debugging.md` |
-| Code review | `.cursor/skills/code-review/` | `artifacts/ai-prompts/code-review.md` |
+| Code review and commit | `.cursor/skills/code-review-and-commit/` | `artifacts/ai-prompts/code-review.md` |
 | Documentation | `.cursor/skills/documentation/` | `artifacts/ai-prompts/documentation.md` |
 | Status update | `.cursor/skills/update-project-status/` | — |
 
