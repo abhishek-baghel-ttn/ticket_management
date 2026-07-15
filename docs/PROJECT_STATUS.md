@@ -48,14 +48,14 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 - [x] Database migrations
 - [x] Seed users fixture and `seed_users` management command
 
-### M3 — Backend API (Next)
+### M3 — Backend API ✅
 
-- [ ] JWT login and refresh endpoints
-- [ ] Ticket CRUD with filtering (status, priority)
-- [ ] Comment CRUD (nested under tickets)
-- [ ] Status state machine service
-- [ ] CSV export endpoint
-- [ ] Role-based permissions wired in DRF
+- [x] JWT login and refresh endpoints
+- [x] Ticket CRUD with filtering (status, priority) and search
+- [x] Comment CRUD (nested under tickets)
+- [x] Status state machine service
+- [x] CSV export endpoint
+- [x] Role-based permissions wired in DRF
 
 ### M4 — Frontend
 
@@ -67,13 +67,12 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 
 ### M5 — Testing
 
-- [ ] State-machine integration tests (valid + invalid transitions)
-- [ ] API tests (CRUD, comments, auth, CSV export)
-- [ ] Serializer validation tests
+- [x] State-machine integration tests (valid + invalid transitions)
+- [x] API tests (CRUD, comments, auth, CSV export)
+- [ ] Serializer validation tests (covered in API tests)
 
 ## Next Tasks
 
-1. Build JWT login flow and wire auth URLs
-2. Implement ticket selectors, services, serializers, and views
-3. Enforce role-based permissions in API layer
-4. Add status state machine service
+1. Build TailwindCSS and login page (M4)
+2. Implement ticket list, detail, and create/edit templates
+3. Wire Alpine.js AJAX calls to M3 API endpoints
