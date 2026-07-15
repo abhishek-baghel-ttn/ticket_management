@@ -38,6 +38,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
+    "apps.core",
     "apps.users",
     "apps.tickets",
 ]
@@ -124,8 +125,9 @@ MEDIA_ROOT = BASE_DIR.parent / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Custom user model — configured in Phase 2
-# AUTH_USER_MODEL = "users.User"
+FIXTURE_DIRS = [BASE_DIR.parent / "fixtures"]
+
+AUTH_USER_MODEL = "users.User"
 
 # Django REST Framework
 REST_FRAMEWORK = {
