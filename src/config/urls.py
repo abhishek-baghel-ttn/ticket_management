@@ -1,7 +1,7 @@
 """Root URL configuration."""
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -10,9 +10,8 @@ from drf_spectacular.views import (
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # API routes — wired in Phase 2
-    # path("api/v1/", include("apps.users.urls")),
-    # path("api/v1/", include("apps.tickets.urls")),
+    path("api/v1/auth/", include("apps.users.urls")),
+    path("api/v1/", include("apps.tickets.urls")),
     # OpenAPI schema
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(

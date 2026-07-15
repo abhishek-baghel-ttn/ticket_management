@@ -1,5 +1,11 @@
-"""URL routes for users API — to be wired in Phase 2."""
+"""URL routes for users API."""
 
-from django.urls import URLPattern
+from django.urls import URLPattern, path
+from rest_framework_simplejwt.views import TokenRefreshView
 
-urlpatterns: list[URLPattern] = []
+from apps.users.views import EmailTokenObtainPairView
+
+urlpatterns: list[URLPattern] = [
+    path("token/", EmailTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+]
