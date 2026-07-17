@@ -33,7 +33,11 @@ cp .env.example .env
 python manage.py migrate
 python manage.py seed_users   # available after M2
 
-# 6. Start development server
+# 6. Build frontend CSS
+npm install
+npm run build:css   # or: make build-css
+
+# 7. Start development server
 python manage.py runserver
 ```
 
@@ -44,7 +48,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
-API docs available at `http://localhost:8000/api/docs/` once running.
+The Docker image builds Tailwind CSS during `docker build` and rebuilds it on container start (volume mounts overwrite static assets from the host).
+
+- App: `http://localhost:8002/`
+- Login: `http://localhost:8002/login/`
+- API docs: `http://localhost:8002/api/docs/`
 
 ## Development Commands
 
@@ -54,6 +62,8 @@ make lint      # Run ruff
 make format    # Run black, isort, ruff format
 make migrate   # Run migrations
 make seed      # Seed development users
+make build-css # Build Tailwind CSS
+make watch-css # Watch and rebuild CSS during development
 ```
 
 ## Seeded Users

@@ -1,33 +1,34 @@
 # Code Review Notes
 
-## Review Summary — 2026-07-15
+## Review Summary — 2026-07-17
 
 ### Scope
-M2 data layer on branch `data_layer`: SystemBaseModel, User/Ticket/Comment models, RBAC permissions, ticket selectors, seed data, tests, docs, and code-review-and-commit skill rename.
+M4 frontend integration: Tailwind CSS pipeline, Django templates, Alpine.js client modules, TemplateViews/URLs, WhiteNoise static serving, Docker CSS build, and documentation updates.
 
 ### Observations
-- Layered architecture respected: models schema-only; reads in selectors; boolean checks in permissions.
-- `SystemBaseModel` provides audit fields and soft-delete via `archive_status`.
-- Custom `User` uses email login with `UserManager` and three roles (requestor, agent, admin).
-- Seed data in `seed_data.py` with realistic names; fixture aligned.
-- 18 tests pass; `make lint` clean.
+- Layered architecture respected: TemplateViews are thin; business logic stays in DRF services/API.
+- `TicketDetailView` loads agent list for assign dropdown UI only — acceptable template context, not domain logic.
+- JWT auth flow matches `artifacts/api-contract.md` (email login, Bearer token on API calls).
+- WhiteNoise + `STATIC_URL = "/static/"` correctly fixes Gunicorn/Docker static 404s.
+- Multi-stage Dockerfile builds CSS; compose rebuilds on start for volume mounts.
+- `make lint` clean; 57 tests pass (no new frontend tests — noted as optional follow-up).
 - No secrets in diff.
 
 ### Changes Made After Review
-None required.
+- Updated `docs/PROJECT_STATUS.md` next task: Docker CSS build marked complete.
 
 ### Suggestions Rejected (and why)
-- **Nice to have**: Remove empty `src/apps/users/tests/conftest.py` — harmless; skipped.
+- **Nice to have**: Frontend URL smoke tests — deferred; not blocking M4 merge.
+- **Nice to have**: `/me` API for role detection — out of scope; seed email map documented as UI-only workaround.
+
+### Commit Plan (approved)
+1. `feat: add Tailwind CSS build pipeline`
+2. `feat: add Alpine.js client modules and template pages`
+3. `fix: serve static assets with WhiteNoise for gunicorn and Docker`
+4. `config: build frontend CSS in Docker image and on container start`
+5. `docs: update M4 frontend status and setup instructions`
 
 ### Commits Created
 | Hash | Message |
 |------|---------|
-| bbb3b52 | feat: add SystemBaseModel and apps.core shared app |
-| 0ab42ab | feat: add custom User model with requestor/agent/admin roles |
-| 2ac2d8b | feat: add Ticket and Comment models |
-| 8ef3ddd | feat: add role permission checks for ticket access control |
-| aadc73d | feat: add ticket selectors for visibility and export scoping |
-| 6aaa735 | feat: add user seed data and seed_users command |
-| 4aaf958 | test: add model, selector, permission, and seed tests |
-| 8b5c6c6 | docs: update architecture and M2 project status |
-| d40a803 | config: rename code-review skill to code-review-and-commit |
+| _(filled after commit)_ | |

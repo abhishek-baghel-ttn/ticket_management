@@ -16,3 +16,22 @@ Implemented full layered API: auth endpoints, services with state machine, DRF s
 
 ### Rejected (and why)
 - N/A
+
+## Session 2026-07-17 — M4 Frontend
+
+### Prompt (summary)
+Build M4 frontend layer: Django templates, Tailwind CSS, Alpine.js — login, dashboard, ticket detail, create/edit forms, reusable components, JWT auth flow consuming existing DRF APIs.
+
+### AI response (summary)
+Added Tailwind build pipeline, static JS modules (api/auth/utils/app), reusable template components, four page templates with role-aware UI, thin TemplateViews and URL routes. No API or business logic changes.
+
+### Accepted
+- Full M4 frontend scope per user spec
+
+### Changed
+- Omitted Category column (not in backend model)
+- Login uses email field (matches JWT API)
+- Role detection via seed email map for UI gating (no /me endpoint)
+
+### Rejected (and why)
+- Backend ordering_fields addition — kept API unchanged per instructions

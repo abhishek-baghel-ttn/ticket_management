@@ -1,7 +1,8 @@
 # Review Fixes
 
-## Fix 1 — YYYY-MM-DD
+## 2026-07-17 — M4 frontend integration
 
-### Issue
-### Change
-### Verified by
+No code fixes required after review.
+
+### Documentation tweak
+- `docs/PROJECT_STATUS.md`: removed stale "Wire CSS build into Docker image" next task (already implemented).
