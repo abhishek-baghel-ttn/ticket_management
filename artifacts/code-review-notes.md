@@ -31,4 +31,8 @@ M4 frontend integration: Tailwind CSS pipeline, Django templates, Alpine.js clie
 ### Commits Created
 | Hash | Message |
 |------|---------|
-| _(filled after commit)_ | |
+| 553845a | feat: add Tailwind CSS build pipeline |
+| 9879313 | feat: add Alpine.js client modules and template pages |
+| 49566bd | fix: serve static assets with WhiteNoise for gunicorn and Docker |
+| db6c912 | config: build frontend CSS in Docker image and on container start |
+| f7c3ae9 | docs: update README with frontend build and Docker URLs |
