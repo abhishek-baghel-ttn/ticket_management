@@ -1,0 +1,11 @@
+{
+  "name": "ticket-management-frontend",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/static/css/input.css -o ./src/static/css/main.css --minify",
+    "watch:css": "tailwindcss -i ./src/static/css/input.css -o ./src/static/css/main.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
