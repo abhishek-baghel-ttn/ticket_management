@@ -1,0 +1,14 @@
+<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center shadow-soft">
+  <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+    </svg>
+  </div>
+  <h3 class="text-base font-semibold text-gray-900">{{ title|default:"No items found" }}</h3>
+  {% if message %}
+  <p class="mt-1 max-w-sm text-sm text-gray-500">{{ message }}</p>
+  {% endif %}
+  {% if action_url and action_label %}
+  <a href="{{ action_url }}" class="btn-primary mt-6">{{ action_label }}</a>
+  {% endif %}
+</div>
