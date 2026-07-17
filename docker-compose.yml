@@ -8,7 +8,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-ticket_password}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -22,11 +22,12 @@ services:
     restart: unless-stopped
     command: >
       sh -c "python manage.py migrate &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --chdir src"
+             python manage.py seed_users &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8002 --chdir src"
     volumes:
       - .:/app
     ports:
-      - "8000:8000"
+      - "8002:8002"
     env_file:
       - .env
     environment:

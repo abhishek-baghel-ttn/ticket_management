@@ -22,6 +22,6 @@ COPY . .
 ENV PYTHONPATH=/app/src
 ENV DJANGO_SETTINGS_MODULE=config.settings.development
 
-EXPOSE 8000
+EXPOSE 8002
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--chdir", "src"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8002", "--chdir", "src"]
