@@ -1,5 +1,25 @@
 # Test Results
 
+## M3 — Backend API (2026-07-15)
+
+```bash
+make test
+# 57 passed
+make lint
+# passed
+```
+
+Coverage:
+
+- JWT auth (token obtain, refresh, invalid credentials)
+- Ticket CRUD API with role scoping, filters, and search
+- Status transitions (valid and invalid)
+- Ticket assignment (admin only)
+- Nested comment CRUD with permission enforcement
+- CSV export scoped to `created_by`
+- Service layer state machine and assignment rules
+- Comment permission helpers
+
 ## M2 — Data Layer (2026-07-15)
 
 ```bash

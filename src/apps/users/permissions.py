@@ -1,6 +1,6 @@
 """Role-based permission checks for ticket access control."""
 
-from apps.tickets.models import Ticket
+from apps.tickets.models import Comment, Ticket
 from apps.users.models import User
 
 
@@ -50,3 +50,15 @@ def user_can_archive_ticket(user: User, ticket: Ticket) -> bool:
     if user.is_requestor:
         return ticket.created_by_id == user.id
     return False
+
+
+def user_can_update_comment(user: User, comment: Comment) -> bool:
+    """Return whether the user may update a comment."""
+    if user.is_admin:
+        return True
+    return comment.created_by_id == user.id
+
+
+def user_can_archive_comment(user: User, comment: Comment) -> bool:
+    """Return whether the user may soft-delete a comment."""
+    return user_can_update_comment(user, comment)

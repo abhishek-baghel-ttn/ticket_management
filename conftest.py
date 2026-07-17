@@ -49,3 +49,10 @@ def admin_user(db):
         role=User.Role.ADMIN,
         is_staff=True,
     )
+
+
+@pytest.fixture
+def auth_client(api_client, requestor_user):
+    """Return an API client authenticated as the requestor."""
+    api_client.force_authenticate(user=requestor_user)
+    return api_client
