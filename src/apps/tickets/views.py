@@ -44,6 +44,24 @@ from apps.tickets.services import (
 )
 from apps.users.permissions import user_can_comment_on_ticket
 
+CSV_EXPORT_HEADERS = [
+    "Title",
+    "Description",
+    "Priority",
+    "Status",
+    "Assigned to",
+    "Created at",
+    "Updated at",
+]
+
+
+def _to_sentence_case(value: str) -> str:
+    """Convert snake_case strings to sentence case."""
+    words = value.replace("_", " ").split()
+    if not words:
+        return value
+    return words[0].capitalize() + "".join(f" {word.lower()}" for word in words[1:])
+
 
 class TicketViewSet(viewsets.ModelViewSet):
     """CRUD and custom actions for support tickets."""
@@ -154,25 +172,15 @@ class TicketViewSet(viewsets.ModelViewSet):
         tickets = tickets_for_export(request.user)
         buffer = StringIO()
         writer = csv.writer(buffer)
-        writer.writerow(
-            [
-                "title",
-                "description",
-                "priority",
-                "status",
-                "assigned_to",
-                "created_at",
-                "updated_at",
-            ]
-        )
+        writer.writerow(CSV_EXPORT_HEADERS)
         for ticket in tickets:
             assignee = ticket.assigned_to.email if ticket.assigned_to else ""
             writer.writerow(
                 [
                     ticket.title,
                     ticket.description,
-                    ticket.priority,
-                    ticket.status,
+                    _to_sentence_case(ticket.priority),
+                    _to_sentence_case(ticket.status),
                     assignee,
                     ticket.created_at.isoformat(),
                     ticket.updated_at.isoformat(),
