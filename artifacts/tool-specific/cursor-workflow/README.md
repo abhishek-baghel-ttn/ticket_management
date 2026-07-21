@@ -38,4 +38,7 @@ Cursor IDE with project rules (`.cursor/rules/`) and lifecycle skills (`.cursor/
 
 ## Prompt Export
 
-Export selected Cursor chat sessions and append summaries to `artifacts/ai-prompts/<activity>.md`.
+1. **Full transcripts** — export from Cursor chat (⋯ → Export) into `artifacts/ai-prompts/exports/<phase>/`.
+2. **Curated summaries** — append session notes to `artifacts/ai-prompts/<activity>.md` (prompt summary, accepted/changed/rejected).
+
+See [exports/README.md](../../ai-prompts/exports/README.md) for the session index.
