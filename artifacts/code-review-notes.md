@@ -66,4 +66,8 @@ None required.
 ### Commits Created
 | Hash | Message |
 |------|---------|
-| _(filled after commit)_ | |
+| ad1c16b | test: add ticket and comment serializer unit tests |
+| 5cd4a9d | test: extend service and selector unit tests |
+| 7b55bf2 | test: extend API integration and permission tests |
+| 6b32fd7 | test: add exception handler and frontend view smoke tests |
+| fb95618 | docs: update M5 testing status and test artifacts |
