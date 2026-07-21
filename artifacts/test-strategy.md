@@ -31,3 +31,4 @@
 
 - Django admin UI (dev-only)
 - Third-party library internals
+- Alpine.js browser E2E flows (deferred — smoke tests cover template routes only)

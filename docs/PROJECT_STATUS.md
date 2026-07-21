@@ -66,13 +66,17 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 - [x] Reusable UI components (badges, cards, modals, empty/loading states)
 - [x] Meaningful UI error states, toasts, and role-aware action visibility
 
-### M5 — Testing
+### M5 — Testing ✅
 
 - [x] State-machine integration tests (valid + invalid transitions)
 - [x] API tests (CRUD, comments, auth, CSV export)
-- [ ] Serializer validation tests (covered in API tests)
+- [x] Serializer validation unit tests
+- [x] Service layer unit tests (ticket/comment CRUD, archive, assign)
+- [x] Selector and permission unit tests
+- [x] Exception handler tests
+- [x] Frontend URL smoke tests
 
 ## Next Tasks
 
-1. Add frontend URL smoke tests (optional)
-2. Complete remaining M5 serializer validation test coverage
+1. Optional: add E2E browser tests for Alpine.js flows
+2. Optional: raise test coverage threshold in CI
