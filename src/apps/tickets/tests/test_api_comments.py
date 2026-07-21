@@ -135,3 +135,37 @@ def test_delete_own_comment(
     assert response.status_code == status.HTTP_204_NO_CONTENT
     comment.refresh_from_db()
     assert comment.archive_status is True
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_create_comment_with_blank_message_returns_400(
+    auth_client,
+    requestor_ticket: Ticket,
+) -> None:
+    """Blank comment message returns validation error."""
+    response = auth_client.post(
+        f"/api/v1/tickets/{requestor_ticket.id}/comments/",
+        {"message": ""},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.data["success"] is False
+    assert "message" in response.data["errors"]
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_admin_can_comment_on_any_ticket(
+    api_client,
+    admin_user: User,
+    requestor_ticket: Ticket,
+) -> None:
+    """Admin can comment on any visible ticket."""
+    api_client.force_authenticate(user=admin_user)
+    response = api_client.post(
+        f"/api/v1/tickets/{requestor_ticket.id}/comments/",
+        {"message": "Admin note"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_201_CREATED
