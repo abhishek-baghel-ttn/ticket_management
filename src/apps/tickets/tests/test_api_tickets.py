@@ -161,3 +161,93 @@ def test_archive_own_ticket(auth_client, requestor_ticket: Ticket) -> None:
     assert response.status_code == status.HTTP_204_NO_CONTENT
     requestor_ticket.refresh_from_db()
     assert requestor_ticket.archive_status is True
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_create_ticket_missing_title_returns_400(auth_client) -> None:
+    """Creating a ticket without title returns validation error."""
+    response = auth_client.post(
+        "/api/v1/tickets/",
+        {"description": "No title"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.data["success"] is False
+    assert "title" in response.data["errors"]
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_filter_tickets_by_priority(auth_client, requestor_user: User) -> None:
+    """Ticket list supports priority filter."""
+    Ticket.objects.create(
+        title="High priority",
+        priority=Ticket.Priority.HIGH,
+        created_by=requestor_user,
+    )
+    Ticket.objects.create(
+        title="Low priority",
+        priority=Ticket.Priority.LOW,
+        created_by=requestor_user,
+    )
+    response = auth_client.get("/api/v1/tickets/?priority=high")
+    assert response.status_code == status.HTTP_200_OK
+    assert all(item["priority"] == "high" for item in response.data["results"])
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_archived_ticket_not_in_list(auth_client, requestor_user: User) -> None:
+    """Soft-deleted tickets are excluded from list results."""
+    active = Ticket.objects.create(title="Active", created_by=requestor_user)
+    Ticket.all_objects.create(
+        title="Archived",
+        created_by=requestor_user,
+        archive_status=True,
+    )
+    response = auth_client.get("/api/v1/tickets/")
+    ids = {item["id"] for item in response.data["results"]}
+    assert active.id in ids
+    assert len(ids) == 1
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_agent_can_update_assigned_ticket(
+    api_client,
+    agent_user: User,
+    requestor_user: User,
+) -> None:
+    """Agent can update tickets assigned to them."""
+    ticket = Ticket.objects.create(
+        title="Assigned",
+        created_by=requestor_user,
+        assigned_to=agent_user,
+    )
+    api_client.force_authenticate(user=agent_user)
+    response = api_client.patch(
+        f"/api/v1/tickets/{ticket.id}/",
+        {"title": "Agent updated"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["title"] == "Agent updated"
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_admin_can_update_any_ticket(
+    api_client,
+    admin_user: User,
+    requestor_ticket: Ticket,
+) -> None:
+    """Admin can update any ticket."""
+    api_client.force_authenticate(user=admin_user)
+    response = api_client.patch(
+        f"/api/v1/tickets/{requestor_ticket.id}/",
+        {"title": "Admin updated"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["title"] == "Admin updated"

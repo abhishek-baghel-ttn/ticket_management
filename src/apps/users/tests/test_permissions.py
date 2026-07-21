@@ -16,6 +16,37 @@ from apps.users.permissions import (
 )
 
 
+@pytest.mark.django_db
+def test_requestor_can_view_own_ticket_only(
+    requestor_user: User,
+    requestor_ticket: Ticket,
+    other_requestor_ticket: Ticket,
+) -> None:
+    """Requestors can view only tickets they created."""
+    assert user_can_view_ticket(requestor_user, requestor_ticket) is True
+    assert user_can_view_ticket(requestor_user, other_requestor_ticket) is False
+
+
+@pytest.mark.django_db
+def test_agent_can_view_all_tickets(
+    agent_user: User,
+    requestor_ticket: Ticket,
+    other_requestor_ticket: Ticket,
+) -> None:
+    """Agents can view all tickets."""
+    assert user_can_view_ticket(agent_user, requestor_ticket) is True
+    assert user_can_view_ticket(agent_user, other_requestor_ticket) is True
+
+
+@pytest.mark.django_db
+def test_requestor_cannot_archive_other_ticket(
+    requestor_user: User,
+    other_requestor_ticket: Ticket,
+) -> None:
+    """Requestors cannot archive tickets they did not create."""
+    assert user_can_archive_ticket(requestor_user, other_requestor_ticket) is False
+
+
 @pytest.fixture
 def requestor_ticket(requestor_user: User) -> Ticket:
     """Ticket created by the requestor."""

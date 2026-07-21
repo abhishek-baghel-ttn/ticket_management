@@ -1,5 +1,24 @@
 # Test Results
 
+## M5 — Testing (2026-07-21)
+
+```bash
+make test
+# 103 passed
+make lint
+# passed
+```
+
+Coverage added:
+
+- Serializer unit tests (ticket write/transition/assign, comment, read)
+- Service layer: ticket_update, ticket_archive, comment CRUD, terminal transitions, unassign, invalid assignee
+- Selector tests: get_ticket_for_user, comments_for_ticket, archived exclusion
+- API validation: missing title, blank comment, priority filter, archived exclusion, admin/agent update
+- Permission tests: view scoping, archive restrictions
+- Exception handler consistent error envelope
+- Frontend URL smoke tests (login, dashboard, create, detail, edit)
+
 ## M3 — Backend API (2026-07-15)
 
 ```bash

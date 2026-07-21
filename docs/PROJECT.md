@@ -32,17 +32,17 @@ All Python code uses **snake_case** naming (Django convention). PDF field names 
 
 ## Core Features
 
-- [ ] Login with JWT (seeded users only — no registration UI)
-- [ ] Create a ticket (authenticated)
-- [ ] List tickets with filter (status, priority)
-- [ ] View ticket detail with comments
-- [ ] Update ticket fields (title, description, priority, assignee)
-- [ ] Change ticket status through enforced state machine
-- [ ] Add comments to a ticket
-- [ ] Export authenticated user's own tickets as CSV
-- [ ] Backend validation with meaningful UI error states
-- [ ] Data persists across restarts (MySQL)
-- [ ] State-machine integration tests
+- [x] Login with JWT (seeded users only — no registration UI)
+- [x] Create a ticket (authenticated)
+- [x] List tickets with filter (status, priority)
+- [x] View ticket detail with comments
+- [x] Update ticket fields (title, description, priority, assignee)
+- [x] Change ticket status through enforced state machine
+- [x] Add comments to a ticket
+- [x] Export authenticated user's own tickets as CSV
+- [x] Backend validation with meaningful UI error states
+- [x] Data persists across restarts (MySQL)
+- [x] State-machine integration tests
 
 ## Folder Structure
 
