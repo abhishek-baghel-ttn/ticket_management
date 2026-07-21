@@ -72,11 +72,11 @@
 
 **Why**: Comments are tightly coupled to tickets. A separate app adds unnecessary complexity.
 
-## ADR-013: CSV Export Scoped to Authenticated User
+## ADR-013: CSV Export Scoped to Dashboard Visibility
 
-**Decision**: Export endpoint returns only tickets where `created_by` equals the authenticated user.
+**Decision**: Export endpoint returns the same tickets the user sees on the dashboard via `tickets_visible_to_user` (requestors: own tickets; agents/admins: all tickets).
 
-**Why**: Users export their own tickets. Authentication via JWT makes ownership unambiguous.
+**Why**: Export must match list visibility so users do not get header-only files when viewing tickets they did not create.
 
 ## ADR-014: Priority Field on Tickets
 
