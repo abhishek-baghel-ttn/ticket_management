@@ -17,6 +17,8 @@ PASSWORD_HASHERS = [
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
+WHITENOISE_USE_FINDERS = True
+
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
     "TEST_REQUEST_DEFAULT_FORMAT": "json",

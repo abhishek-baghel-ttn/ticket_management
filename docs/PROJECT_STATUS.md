@@ -57,13 +57,14 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 - [x] CSV export endpoint
 - [x] Role-based permissions wired in DRF
 
-### M4 — Frontend
+### M4 — Frontend ✅
 
-- [ ] TailwindCSS setup
-- [ ] Login page (JWT token acquisition)
-- [ ] Ticket list, detail, create/edit templates
-- [ ] Alpine.js interactivity with Bearer token
-- [ ] Meaningful UI error states
+- [x] TailwindCSS setup (`package.json`, `tailwind.config.js`, `make build-css`)
+- [x] Login page (JWT token acquisition via `/api/v1/auth/token/`)
+- [x] Ticket list (dashboard), detail, create/edit templates
+- [x] Alpine.js interactivity with Bearer token (`api.js`, `auth.js`, `app.js`)
+- [x] Reusable UI components (badges, cards, modals, empty/loading states)
+- [x] Meaningful UI error states, toasts, and role-aware action visibility
 
 ### M5 — Testing
 
@@ -73,6 +74,5 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 
 ## Next Tasks
 
-1. Build TailwindCSS and login page (M4)
-2. Implement ticket list, detail, and create/edit templates
-3. Wire Alpine.js AJAX calls to M3 API endpoints
+1. Add frontend URL smoke tests (optional)
+2. Complete remaining M5 serializer validation test coverage

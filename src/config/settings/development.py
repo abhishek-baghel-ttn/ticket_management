@@ -6,6 +6,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
+# Serve static assets directly from STATICFILES_DIRS (no collectstatic in dev/Docker)
+WHITENOISE_USE_FINDERS = True
+
 # Email — console backend for local development
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

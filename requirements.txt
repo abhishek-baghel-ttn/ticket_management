@@ -6,3 +6,4 @@ drf-spectacular>=0.28,<1
 mysqlclient>=2.2,<3
 python-dotenv>=1.0,<2
 gunicorn>=23,<24
+whitenoise>=6.9,<7
