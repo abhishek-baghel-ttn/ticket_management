@@ -71,3 +71,34 @@ None required.
 | 7b55bf2 | test: extend API integration and permission tests |
 | 6b32fd7 | test: add exception handler and frontend view smoke tests |
 | fb95618 | docs: update M5 testing status and test artifacts |
+
+## Review Summary — 2026-07-21 (CSV export bugs)
+
+### Scope
+`bugs` branch: fix empty CSV export for agents/admins, format CSV headers and status/priority values in sentence case.
+
+### Observations
+- Root cause of empty export: `tickets_for_export` filtered by `created_by` while agents/admins see all dashboard tickets.
+- Fix correctly delegates export scoping to `tickets_visible_to_user` in selectors layer.
+- Sentence-case formatting (`_to_sentence_case`, `CSV_EXPORT_HEADERS`) is presentation logic in the export view action — acceptable for a small CSV renderer.
+- 2 new API export tests plus updated selector test; 105 tests pass, lint clean.
+- Stale docs in `api-contract.md`, `DECISIONS.md` ADR-013, and `ARCHITECTURE.md` updated to match new behavior.
+- No secrets, no new dependencies.
+
+### Changes Made After Review
+- Updated `artifacts/api-contract.md`, `docs/DECISIONS.md` (ADR-013), and `docs/ARCHITECTURE.md` to reflect export visibility and sentence-case columns.
+
+### Suggestions Rejected (and why)
+- **Nice to have**: Extract `_to_sentence_case` to a shared util — deferred; single-use helper is fine in views for now.
+
+### Commit Plan (approved)
+1. `fix: align CSV export with dashboard ticket visibility`
+2. `fix: format CSV export headers and values in sentence case`
+3. `docs: update CSV export contract and architecture notes`
+
+### Commits Created
+| Hash | Message |
+|------|---------|
+| 58e6a98 | fix: align CSV export with dashboard ticket visibility |
+| febbcdf | fix: format CSV export headers and values in sentence case |
+| a445ae8 | docs: update CSV export contract and architecture notes |

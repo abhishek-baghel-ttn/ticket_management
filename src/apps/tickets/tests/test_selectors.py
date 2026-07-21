@@ -55,18 +55,28 @@ def test_requestor_sees_only_own_tickets(
 
 
 @pytest.mark.django_db
-def test_tickets_for_export_returns_only_created_by_user(
+def test_tickets_for_export_matches_visible_tickets(
     requestor_user: User,
     agent_user: User,
     requestor_ticket: Ticket,
     other_requestor_ticket: Ticket,
 ) -> None:
-    """CSV export is scoped to tickets created by the user."""
-    export_ids = set(tickets_for_export(requestor_user).values_list("id", flat=True))
+    """CSV export includes the same tickets the user can see on the dashboard."""
+    requestor_export_ids = set(
+        tickets_for_export(requestor_user).values_list("id", flat=True)
+    )
+    agent_export_ids = set(tickets_for_export(agent_user).values_list("id", flat=True))
 
-    assert requestor_ticket.id in export_ids
-    assert other_requestor_ticket.id not in export_ids
-    assert tickets_for_export(agent_user).count() == 0
+    assert requestor_export_ids == set(
+        tickets_visible_to_user(requestor_user).values_list("id", flat=True)
+    )
+    assert agent_export_ids == set(
+        tickets_visible_to_user(agent_user).values_list("id", flat=True)
+    )
+    assert requestor_ticket.id in requestor_export_ids
+    assert other_requestor_ticket.id not in requestor_export_ids
+    assert requestor_ticket.id in agent_export_ids
+    assert other_requestor_ticket.id in agent_export_ids
 
 
 @pytest.mark.django_db

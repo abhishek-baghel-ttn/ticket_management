@@ -35,10 +35,57 @@ def test_export_returns_csv_for_own_tickets(auth_client, requestor_user: User) -
 
 @pytest.mark.integration
 @pytest.mark.django_db
+def test_export_returns_csv_for_agent_visible_tickets(
+    api_client,
+    agent_user: User,
+    requestor_user: User,
+) -> None:
+    """Agents export dashboard-visible tickets, not only ones they created."""
+    Ticket.objects.create(
+        title="Requestor ticket",
+        description="Visible to agent",
+        created_by=requestor_user,
+    )
+    api_client.force_authenticate(user=agent_user)
+
+    response = api_client.get("/api/v1/tickets/export/")
+    assert response.status_code == status.HTTP_200_OK
+    body = response.content.decode()
+    assert "Requestor ticket" in body
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+def test_export_uses_sentence_case_headers_and_values(
+    auth_client,
+    requestor_user: User,
+) -> None:
+    """Export uses sentence case headers and status/priority values."""
+    Ticket.objects.create(
+        title="Sentence case ticket",
+        description="Export formatting",
+        priority=Ticket.Priority.HIGH,
+        status=Ticket.Status.IN_PROGRESS,
+        created_by=requestor_user,
+    )
+
+    response = auth_client.get("/api/v1/tickets/export/")
+    assert response.status_code == status.HTTP_200_OK
+    lines = response.content.decode().strip().splitlines()
+    assert lines[0] == (
+        "Title,Description,Priority,Status,Assigned to,Created at,Updated at"
+    )
+    assert ",High,In progress," in lines[1]
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
 def test_export_with_no_tickets_returns_header_only(auth_client) -> None:
     """Export with no tickets still returns CSV header row."""
     response = auth_client.get("/api/v1/tickets/export/")
     assert response.status_code == status.HTTP_200_OK
     lines = response.content.decode().strip().splitlines()
     assert len(lines) == 1
-    assert lines[0].startswith("title,description,priority")
+    assert lines[0] == (
+        "Title,Description,Priority,Status,Assigned to,Created at,Updated at"
+    )

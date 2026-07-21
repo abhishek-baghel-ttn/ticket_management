@@ -50,3 +50,20 @@ N/A
 
 ### Rejected (and why)
 N/A
+
+## Session 2026-07-21 — CSV export bugs review and commit
+
+### Prompt (summary)
+Run code-review-and-commit on CSV export fixes, then push and open PR to main.
+
+### AI response (summary)
+Reviewed visibility and sentence-case CSV fixes, ran lint/tests (105 passed), updated stale export docs, committed in 3 grouped commits on `bugs` branch, pushed and opened PR.
+
+### Accepted
+Grouped commit plan; doc updates for ADR-013 and api-contract.
+
+### Changed
+Export scope and column formatting docs aligned with implementation.
+
+### Rejected (and why)
+Extract `_to_sentence_case` to util — deferred as single-use helper.

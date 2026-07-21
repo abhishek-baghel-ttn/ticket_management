@@ -102,8 +102,8 @@ POST /api/v1/tickets/{id}/comments/
 
 ```
 GET /api/v1/tickets/export/
-  → TicketSelector filtered by created_by=request.user
-  → CSV renderer (title, description, priority, status, assignee, timestamps)
+  → tickets_for_export (same scope as tickets_visible_to_user)
+  → CSV renderer with sentence-case headers and status/priority values
   → file download response
 ```
 

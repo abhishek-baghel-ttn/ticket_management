@@ -270,14 +270,15 @@ Response: `204 No Content`
 
 ### GET /api/v1/tickets/export/
 
-Purpose: Download a CSV of tickets created by the authenticated user.
+Purpose: Download a CSV of tickets visible to the authenticated user on the dashboard.
 
 Notes:
-- Scoped to `created_by = request.user` regardless of role.
+- Scoped via `tickets_visible_to_user` (requestors: own tickets; agents/admins: all tickets).
 - Registered **before** the ticket detail route so `export` is not parsed as an `{id}`.
 - Response: `Content-Type: text/csv`, `Content-Disposition: attachment; filename="tickets.csv"`.
+- `priority` and `status` values are formatted in sentence case (e.g. `In progress`).
 
-Columns: `title`, `description`, `priority`, `status`, `assigned_to`, `created_at`, `updated_at`
+Columns: `Title`, `Description`, `Priority`, `Status`, `Assigned to`, `Created at`, `Updated at`
 
 ---
 
@@ -316,7 +317,7 @@ Enforced via DRF permission classes backed by `apps.users.permissions` helpers.
 | Archive ticket | Own tickets | No | All tickets |
 | Comment on ticket | Own tickets | Assigned tickets | All tickets |
 | Update / archive comment | Own comments | Own comments | All comments |
-| CSV export | Own created tickets | Own created tickets | Own created tickets |
+| CSV export | Dashboard-visible tickets | Dashboard-visible tickets | Dashboard-visible tickets |
 
 ---
 
