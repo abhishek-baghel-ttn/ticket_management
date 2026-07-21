@@ -21,7 +21,7 @@ def get_ticket_for_user(user: User, ticket_id: int) -> Ticket:
 
 def tickets_for_export(user: User) -> QuerySet[Ticket]:
     """Return tickets the user may include in a CSV export."""
-    return Ticket.objects.filter(created_by=user).select_related("assigned_to")
+    return tickets_visible_to_user(user)
 
 
 def comments_for_ticket(ticket: Ticket) -> QuerySet[Comment]:
