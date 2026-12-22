@@ -35,3 +35,20 @@ Added Tailwind build pipeline, static JS modules (api/auth/utils/app), reusable 
 
 ### Rejected (and why)
 - Backend ordering_fields addition — kept API unchanged per instructions
+
+## Session 2026-12-22 — C2 Phase 0 foundation
+
+### Prompt (summary)
+Execute Phase 0: branch, RAG knowledge pack, `apps.assistant` shell, env settings, ADRs; include Gemini API key steps.
+
+### AI response (summary)
+Created `feature/c2-ai-assistant`, copied synthetic KB to `data/support_assistant_rag_knowledge_base/`, added assistant models/API/tests, settings env vars, `requirements-ai.txt`, ADR-020–022.
+
+### Accepted
+Django assistant app with JWT-protected status/conversation endpoints; Chroma path gitignored.
+
+### Changed
+—
+
+### Rejected (and why)
+—

@@ -41,6 +41,7 @@ LOCAL_APPS = [
     "apps.core",
     "apps.users",
     "apps.tickets",
+    "apps.assistant",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -191,3 +192,22 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+
+# --- C2 AI assistant (Phase 0+; AI packages installed via requirements-ai.txt) ---
+PROJECT_ROOT = BASE_DIR.parent
+RAG_KNOWLEDGE_BASE_PATH = os.environ.get(
+    "RAG_KNOWLEDGE_BASE_PATH",
+    str(PROJECT_ROOT / "data" / "support_assistant_rag_knowledge_base"),
+)
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+CHROMA_PATH = os.environ.get("CHROMA_PATH", str(PROJECT_ROOT / "data" / "chroma"))
+EMBEDDING_MODEL = os.environ.get(
+    "EMBEDDING_MODEL",
+    "sentence-transformers/all-MiniLM-L6-v2",
+)
+MCP_TICKET_SERVER_MODULE = os.environ.get(
+    "MCP_TICKET_SERVER_MODULE",
+    "mcp_ticket_server.server",
+)
