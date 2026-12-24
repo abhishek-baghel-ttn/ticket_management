@@ -237,3 +237,9 @@ RAG_CHUNK_MAX_CHARS = int(os.environ.get("RAG_CHUNK_MAX_CHARS", "1200"))
 RAG_TOP_K = int(os.environ.get("RAG_TOP_K", "4"))
 RAG_MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.25"))
 ASSISTANT_APP_URL = os.environ.get("ASSISTANT_APP_URL", "http://localhost:5173/chat")
+ASSISTANT_MEMORY_RECENT_MESSAGES = int(
+    os.environ.get("ASSISTANT_MEMORY_RECENT_MESSAGES", "8")
+)
+ASSISTANT_MEMORY_SUMMARIZE_AFTER_MESSAGES = int(
+    os.environ.get("ASSISTANT_MEMORY_SUMMARIZE_AFTER_MESSAGES", "10")
+)

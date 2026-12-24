@@ -14,6 +14,10 @@ class Conversation(SystemBaseModel):
         default="",
         help_text="Compressed older turns when the thread exceeds token budget.",
     )
+    summary_through_message_id = models.PositiveIntegerField(
+        default=0,
+        help_text="Messages with id <= this value are folded into summary.",
+    )
 
     class Meta:
         ordering = ("-created_at",)
@@ -45,7 +49,7 @@ class Message(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ("created_at",)
+        ordering = ("created_at", "id")
         indexes = [
             models.Index(fields=["conversation", "created_at"]),
         ]

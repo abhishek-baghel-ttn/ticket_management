@@ -8,6 +8,11 @@ from apps.assistant.exceptions import (
     RetrievalError,
 )
 from apps.assistant.llm import LlmClient, get_llm_client
+from apps.assistant.memory import (
+    build_memory_context,
+    prior_messages_list,
+    try_summarize_conversation,
+)
 from apps.assistant.models import Conversation, Message
 from apps.assistant.prompts import ABSTENTION_MESSAGE, build_grounded_prompt
 from apps.assistant.rag.retrieve import RetrievedChunk, retrieve
@@ -84,7 +89,6 @@ def _retrieve_chunks(query: str) -> list[RetrievedChunk]:
         raise RetrievalError(f"Retrieval failed: {exc!s}") from exc
 
 
-@transaction.atomic
 def chat_turn(
     user: User,
     *,
@@ -96,6 +100,7 @@ def chat_turn(
     Handle one user message: retrieve RAG context, generate reply, persist messages.
 
     When retrieval returns no chunks, respond with a fixed abstention (no LLM call).
+    Multi-turn threads inject conversation memory into the grounded prompt (Phase 4).
     """
     trimmed = message.strip()
 
@@ -110,6 +115,10 @@ def chat_turn(
         conversation_id=conversation_id,
         first_message=trimmed,
     )
+    client = llm_client or get_llm_client()
+    prior_messages = prior_messages_list(conversation)
+    memory = build_memory_context(conversation, prior_messages=prior_messages)
+
     user_message = message_create(
         user,
         conversation,
@@ -118,13 +127,20 @@ def chat_turn(
     )
 
     sources = _chunks_to_sources(chunks)
-    client = llm_client or get_llm_client()
 
     if not chunks:
         assistant_text = ABSTENTION_MESSAGE
         grounded = False
     else:
-        system, human = build_grounded_prompt(trimmed, chunks)
+        try_summarize_conversation(conversation, prior_messages, client)
+        conversation.refresh_from_db(fields=["summary", "summary_through_message_id"])
+        memory = build_memory_context(conversation, prior_messages=prior_messages)
+        system, human = build_grounded_prompt(
+            trimmed,
+            chunks,
+            conversation_summary=memory.summary,
+            recent_turns=memory.recent_turns,
+        )
         assistant_text = client.generate(system=system, human=human)
         grounded = True
 
