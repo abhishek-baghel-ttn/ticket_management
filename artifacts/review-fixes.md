@@ -18,3 +18,11 @@
 | MCP 5xx/HTML in tool errors | Generic HTTP messages in `_parse_error` |
 | Smoke test leaks full env | `get_default_environment()` + JWT vars only |
 | Untrusted ticket/memory in prompts | Extra system + MCP instructions |
+
+## 2026-12-24 — Phase 5
+
+| Finding | Fix |
+|--------|-----|
+| Stale `pending_action` while user sends unrelated chat | Gate in `resolve_controls`; re-prompt confirm/cancel |
+| LangGraph dropped `_intent` between nodes | Store `ticket_id` / `write_tool` / `write_args` on `AgentState` |
+| SLA questions routed as ticket read (`ticket` substring) | Narrow read phrases; require `#id` or explicit ticket phrases |

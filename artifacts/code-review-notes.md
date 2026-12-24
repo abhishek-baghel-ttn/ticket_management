@@ -1,47 +1,49 @@
 # Code Review Notes
 
-## Review Summary — 2026-12-24 (Phase 3 + 4 uncommitted)
+## Review Summary — 2026-12-24 (Phase 5–7 + UX polish)
 
-**Reviewer:** Bugbot (Sonnet) + in-session fixes.
+**Scope:** LangGraph agent, in-process ticket tools, frontend chat UX, auth name, docs, tests (uncommitted since Phase 4 commits).
 
-### Observations (from Bugbot)
+### Checklist
 
-- **Memory:** Re-summarized full history every turn after threshold; summarization could 502 the chat; ran on abstention path.
-- **MCP:** Raw HTML/5xx bodies forwarded to tools; full `os.environ` in smoke test; missing stderr logging on unexpected failures.
-- **Security (deferred to Phase 5):** MCP write tools + untrusted ticket text — mitigated with instructions; confirmations still required when wiring LangGraph.
+| Item | Status |
+|------|--------|
+| Layering | Pass — views thin; agent/tools/services separated |
+| Auth | Pass — JWT; ticket ops as `request.user` in-process |
+| Confirmations / lifecycle | Pass — pending_action; VALID_TRANSITIONS pre-check |
+| Tests | `make test-assistant` 35 passed; full suite 139+ (RAG integration env-dependent) |
+| Lint | Pass |
+| Secrets | Pass |
 
-### Changes Made After Review
+### Observations
+
+**Strengths**
+
+- In-process `ticket_internal` avoids Gunicorn self-call deadlock (ADR-023).
+- Create-ticket description parsing strips command boilerplate.
+- URL `/chat/:id` restores threads on reload.
+- Collapsible sources, welcome UX, user avatar initial.
+
+**Suggestion (defer)**
+
+- Follow-up questions like “which can be closed?” after a ticket list may still route to **RAG** (heuristic, no dialog memory). Improve with multi-turn tool context or LLM router later.
+- `0004_alter_message_options` mirrors existing `Message.Meta.ordering` — harmless alignment migration.
+
+### Changes made after review
 
 | # | Fix |
 |---|-----|
-| 1 | `summary_through_message_id` watermark + only fold new messages; transcript cap |
-| 2 | `try_summarize_conversation` — non-fatal; summarization only on grounded (chunk) path |
-| 3 | MCP `_parse_error` sanitizes non-JSON and 5xx |
-| 4 | Prompt/server instructions: untrusted memory + tool output |
-| 5 | Smoke test uses `get_default_environment()` + explicit JWT only |
-| 6 | MCP logs unexpected tool failures to stderr |
-| 7 | Message ordering tie-break `id`; clamp recent message limit ≥ 1 |
-| 8 | Test for HTML 500 body; stricter summary assertion |
+| 1 | `conftest.py` trailing newline (lint) |
 
-### Suggestions deferred (Phase 5 / 7)
+### Commit plan
 
-- Rate limits, MCP JWT refresh for long-lived stdio, `select_for_update` on summary, write-tool confirmations, more MCP integration tests (transition/comment).
+1. `feat(assistant): LangGraph agent, confirmations, in-process ticket tools`
+2. `test(assistant): agent routing, confirmation, and scenario coverage`
+3. `feat(users): return display name on token login; seed Abhishek`
+4. `feat(frontend): chat persistence, welcome, sources, confirmations`
+5. `docs: C2 demo, architecture, ADR-023, project status`
+6. `chore: review and implementation prompt artifacts`
 
-### Validation
+### Prior review — 2026-12-24 (Phase 5 pre-test)
 
-- `make lint` — pass
-- `make test` — 133 passed, 1 skipped
-
-### Commit plan (when user approves)
-
-1. `feat(mcp): add stdio ticket tools backed by DRF with injected JWT`
-2. `feat(assistant): add conversation memory with incremental summarization`
-3. `chore: mcp smoke test, Makefile, docs, migration`
-
-### Commits created
-
-| Hash | Message |
-|------|---------|
-| `ef968f7` | feat(mcp): add stdio ticket tools backed by DRF with injected JWT |
-| `4dd14c1` | feat(assistant): add conversation memory with incremental summarization |
-| `3761c70` | chore: add MCP smoke test, docs, and Phase 3–4 review artifacts |
+See git commits `ef968f7` … `b3b2a40` for Phase 3–4.

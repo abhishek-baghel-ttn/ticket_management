@@ -120,3 +120,37 @@ Removed whole-turn `transaction.atomic` on `chat_turn` (LLM outside transaction)
 
 ### Rejected (and why)
 —
+
+## Session 2026-12-24 — C2 Phase 5 LangGraph agent
+
+### Prompt (summary)
+Start next phase: wire ticket tools into chat via LangGraph router, confirmations, SPA UX.
+
+### AI response (summary)
+Added `apps/assistant/agent/` (intent, LangGraph, `DrfTicketClient` bridge, write prepare), `Conversation.pending_action`, chat API `confirm_pending` / `cancel_pending`, React `ConfirmationBar`, tests.
+
+### Accepted
+Bearer JWT from chat request drives in-process ticket tools; writes require confirmation.
+
+### Changed
+Chat with Authorization header uses agent path; force-authenticate-only tests keep RAG-only behavior.
+
+### Rejected (and why)
+—
+
+## Session 2026-12-24 — C2 Phase 7 hardening
+
+### Prompt (summary)
+Move to next phase after manual testing and in-process ticket tool fix.
+
+### AI response (summary)
+Added `docs/C2_ASSISTANT_DEMO.md`, scenario routing improvements, `pending_action` on conversation detail, pytest `assistant` marker, ADR-023, updated PROJECT_STATUS and ARCHITECTURE.
+
+### Accepted
+Documented demo matrix; `make test-assistant`; reopen thread restores confirmation prompt.
+
+### Changed
+Count/list open tickets and close-by-title intents.
+
+### Rejected (and why)
+—

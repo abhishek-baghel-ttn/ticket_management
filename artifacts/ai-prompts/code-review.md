@@ -101,3 +101,37 @@ Export scope and column formatting docs aligned with implementation.
 
 ### Rejected (and why)
 Extract `_to_sentence_case` to util — deferred as single-use helper.
+
+## Session 2026-12-24 — Phase 5 LangGraph review (pre-manual test)
+
+### Prompt (summary)
+Review Phase 5 agent code before manual testing, same process as Phase 3+4.
+
+### AI response (summary)
+Read full diff; updated `artifacts/code-review-notes.md` and `review-fixes.md`. Fixed pending-action gate when user sends another message mid-confirmation; added test. Lint + agent tests pass.
+
+### Accepted
+Block turns until confirm/cancel when `pending_action` is set.
+
+### Changed
+Documented suggestions (heuristic router, HTTP loopback, KB gate, reload UX).
+
+### Rejected (and why)
+In-process ticket services — deferred for MCP/DRF parity.
+
+## Session 2026-12-24 — Phase 5–7 review and grouped commits
+
+### Prompt (summary)
+Code review in same style as Phase 3–4; commit if all fine.
+
+### AI response (summary)
+Reviewed full diff; lint + 35 assistant tests + 146/147 full suite (RAG integration env). Six grouped commits: agent, tests, users/auth name, frontend UX, docs, artifacts.
+
+### Accepted
+Grouped commit plan executed.
+
+### Changed
+Minor lint fix on assistant tests conftest.
+
+### Rejected (and why)
+N/A
