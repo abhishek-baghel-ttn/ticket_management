@@ -45,6 +45,8 @@ def test_assistant_status_ok_with_jwt(
     assert response.status_code == status.HTTP_200_OK
     assert response.data["success"] is True
     assert response.data["data"]["status"] == "ready"
+    assert response.data["data"]["user_name"] == requestor_user.name
+    assert response.data["data"]["user_email"] == requestor_user.email
 
 
 @pytest.mark.django_db
