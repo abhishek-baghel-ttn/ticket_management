@@ -30,7 +30,15 @@ class ConversationDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Conversation
-        fields = ("id", "title", "summary", "created_at", "updated_at", "messages")
+        fields = (
+            "id",
+            "title",
+            "summary",
+            "created_at",
+            "updated_at",
+            "pending_action",
+            "messages",
+        )
         read_only_fields = fields
 
 
@@ -43,5 +51,22 @@ class ConversationCreateSerializer(serializers.Serializer):
 class ChatRequestSerializer(serializers.Serializer):
     """User message for a grounded assistant reply."""
 
-    message = serializers.CharField(max_length=8000)
+    message = serializers.CharField(max_length=8000, required=False, allow_blank=True)
     conversation_id = serializers.IntegerField(required=False, allow_null=True)
+    confirm_pending = serializers.BooleanField(required=False, default=False)
+    cancel_pending = serializers.BooleanField(required=False, default=False)
+
+    def validate(self, attrs: dict) -> dict:
+        confirm = bool(attrs.get("confirm_pending"))
+        cancel = bool(attrs.get("cancel_pending"))
+        if confirm and cancel:
+            raise serializers.ValidationError(
+                "Use only one of confirm_pending or cancel_pending."
+            )
+        text = (attrs.get("message") or "").strip()
+        if not confirm and not cancel and not text:
+            raise serializers.ValidationError(
+                {"message": "This field may not be blank."}
+            )
+        attrs["message"] = text
+        return attrs

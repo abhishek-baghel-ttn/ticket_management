@@ -94,6 +94,9 @@ def chat_turn(
     *,
     message: str,
     conversation_id: int | None = None,
+    access_token: str = "",
+    confirm_pending: bool = False,
+    cancel_pending: bool = False,
     llm_client: LlmClient | None = None,
 ) -> ChatTurnResult:
     """
@@ -101,7 +104,21 @@ def chat_turn(
 
     When retrieval returns no chunks, respond with a fixed abstention (no LLM call).
     Multi-turn threads inject conversation memory into the grounded prompt (Phase 4).
+    With a Bearer access token, routes through the LangGraph agent (Phase 5).
     """
+    if access_token:
+        from apps.assistant.agent.runner import run_agent_turn
+
+        return run_agent_turn(
+            user,
+            message=message,
+            access_token=access_token,
+            conversation_id=conversation_id,
+            confirm_pending=confirm_pending,
+            cancel_pending=cancel_pending,
+            llm_client=llm_client,
+        )
+
     trimmed = message.strip()
 
     if _indexed_chunk_count() == 0:

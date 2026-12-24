@@ -29,6 +29,13 @@ from apps.assistant.services import chat_turn, conversation_create
 logger = logging.getLogger(__name__)
 
 
+def _access_token_from_request(request: Request) -> str:
+    auth = request.META.get("HTTP_AUTHORIZATION", "")
+    if auth.startswith("Bearer "):
+        return auth[7:].strip()
+    return ""
+
+
 def _assistant_error_response(
     exc: AssistantError,
     *,
@@ -59,6 +66,7 @@ class AssistantStatusView(APIView):
                 "data": {
                     "status": "ready",
                     "user_email": request.user.email,
+                    "user_name": request.user.name,
                 },
             }
         )
@@ -73,14 +81,20 @@ class AssistantChatView(APIView):
         """Run one chat turn for the authenticated user."""
         serializer = ChatRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        message = serializer.validated_data["message"]
+        message = serializer.validated_data.get("message", "")
         conversation_id = serializer.validated_data.get("conversation_id")
+        confirm_pending = serializer.validated_data.get("confirm_pending", False)
+        cancel_pending = serializer.validated_data.get("cancel_pending", False)
+        access_token = _access_token_from_request(request)
 
         try:
             result = chat_turn(
                 request.user,
                 message=message,
                 conversation_id=conversation_id,
+                access_token=access_token,
+                confirm_pending=confirm_pending,
+                cancel_pending=cancel_pending,
             )
         except Conversation.DoesNotExist:
             return Response(
@@ -115,6 +129,9 @@ class AssistantChatView(APIView):
                     ).data,
                     "sources": [source.to_dict() for source in result.sources],
                     "grounded_in_knowledge_base": result.grounded_in_knowledge_base,
+                    "requires_confirmation": result.requires_confirmation,
+                    "confirmation_prompt": result.confirmation_prompt,
+                    "pending_action": result.pending_action,
                 },
             },
             status=status.HTTP_200_OK,

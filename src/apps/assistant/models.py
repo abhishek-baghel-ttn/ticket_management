@@ -18,6 +18,12 @@ class Conversation(SystemBaseModel):
         default=0,
         help_text="Messages with id <= this value are folded into summary.",
     )
+    pending_action = models.JSONField(
+        null=True,
+        blank=True,
+        default=None,
+        help_text="Write tool awaiting user confirmation (Phase 5).",
+    )
 
     class Meta:
         ordering = ("-created_at",)

@@ -33,3 +33,6 @@ class ChatTurnResult:
     assistant_message: Message
     sources: list[SourceCitation]
     grounded_in_knowledge_base: bool
+    requires_confirmation: bool = False
+    confirmation_prompt: str | None = None
+    pending_action: dict[str, Any] | None = None
