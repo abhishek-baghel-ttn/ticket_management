@@ -44,6 +44,17 @@
 5. `docs: C2 demo, architecture, ADR-023, project status`
 6. `chore: review and implementation prompt artifacts`
 
+### Commits created
+
+| Hash | Message |
+|------|---------|
+| `d71aeb4` | feat(assistant): LangGraph agent, confirmations, in-process ticket tools |
+| `6cd3b9d` | test(assistant): agent, confirmation, and scenario coverage |
+| `b75a308` | feat(users): display name on login; seed Abhishek |
+| `dda659c` | feat(frontend): chat UX and conversation persistence |
+| `2216333` | docs: C2 demo guide and Phase 7 architecture |
+| `b53ab7f` | chore: review and implementation artifacts |
+
 ### Prior review — 2026-12-24 (Phase 5 pre-test)
 
 See git commits `ef968f7` … `b3b2a40` for Phase 3–4.
