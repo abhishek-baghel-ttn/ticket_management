@@ -15,8 +15,9 @@
 </head>
 <body class="h-full text-gray-900 antialiased">
   {% block body %}{% endblock %}
+  {% block assistant_fab %}{% endblock %}
 
-  <div x-data="toastContainer" x-cloak class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
+  <div x-data="toastContainer" x-cloak class="fixed bottom-4 left-4 z-[60] flex max-w-sm flex-col gap-2 sm:bottom-24 sm:left-auto sm:right-4">
     <template x-for="toast in toasts" :key="toast.id">
       <div
         class="rounded-lg border px-4 py-3 text-sm shadow-card animate-fade-in"
