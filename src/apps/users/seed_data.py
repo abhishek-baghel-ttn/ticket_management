@@ -19,7 +19,7 @@ class SeedUserData(TypedDict):
 SEED_USERS: list[SeedUserData] = [
     {
         "email": "requestor@example.com",
-        "name": "Emily Carter",
+        "name": "Abhishek",
         "role": User.Role.REQUESTOR,
         "is_staff": False,
     },

@@ -11,4 +11,7 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs: dict[str, object]) -> dict[str, str]:
         """Map email field to the username field expected by SimpleJWT."""
         attrs["username"] = attrs.get(self.username_field)
-        return super().validate(attrs)
+        data = super().validate(attrs)
+        data["name"] = self.user.name
+        data["email"] = self.user.email
+        return data
