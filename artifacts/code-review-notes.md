@@ -33,4 +33,9 @@
 
 ### Commits created
 
-_(filled in after commits)_
+| Hash | Message |
+|------|---------|
+| `9865868` | feat(assistant): add RAG ingest, Chroma retrieval, and tests |
+| `7f66aa4` | feat(assistant): add grounded Gemini chat API with safe errors |
+| `e0547c5` | feat: add React support assistant UI and dashboard entry FAB |
+| `ee075c3` | chore: harden Docker for assistant and document dev workflow |

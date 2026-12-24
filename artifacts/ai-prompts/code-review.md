@@ -1,5 +1,22 @@
 # Code Review Prompt History
 
+## Session 2026-12-24 — C2 assistant uncommitted review and phased commits
+
+### Prompt (summary)
+Review uncommitted C2 work with Sonnet/Bugbot; fix blockers; commit by phase.
+
+### AI response (summary)
+Bugbot found 5 must-fix items (Chroma gitignore, error leakage, RAG wrapping, .dockerignore, login credentials). Fixed all, 122 tests passed, four commits after Phase 0 foundation.
+
+### Accepted
+Must-fix remediations and grouped commit plan.
+
+### Changed
+Deferred rate limits, LLM timeouts, and transaction narrowing to later phases.
+
+### Rejected (and why)
+N/A
+
 ## Session 2026-07-15 — M2 data layer review and commit
 
 ### Prompt (summary)
