@@ -38,3 +38,10 @@ class ConversationCreateSerializer(serializers.Serializer):
     """Optional title when starting a thread."""
 
     title = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
+class ChatRequestSerializer(serializers.Serializer):
+    """User message for a grounded assistant reply."""
+
+    message = serializers.CharField(max_length=8000)
+    conversation_id = serializers.IntegerField(required=False, allow_null=True)

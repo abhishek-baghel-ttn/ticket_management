@@ -2,13 +2,18 @@
 
 from django.urls import URLPattern, path
 
-from apps.assistant.views import AssistantStatusView, ConversationViewSet
+from apps.assistant.views import (
+    AssistantChatView,
+    AssistantStatusView,
+    ConversationViewSet,
+)
 
 conversation_list = ConversationViewSet.as_view({"get": "list", "post": "create"})
 conversation_detail = ConversationViewSet.as_view({"get": "retrieve"})
 
 urlpatterns: list[URLPattern] = [
     path("assistant/status/", AssistantStatusView.as_view(), name="assistant-status"),
+    path("assistant/chat/", AssistantChatView.as_view(), name="assistant-chat"),
     path(
         "assistant/conversations/",
         conversation_list,

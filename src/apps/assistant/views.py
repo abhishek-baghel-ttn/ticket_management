@@ -1,19 +1,49 @@
 """Thin HTTP layer for the support assistant."""
 
+import logging
+
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.assistant.exceptions import (
+    AssistantError,
+    KnowledgeBaseNotIndexedError,
+    LlmConfigurationError,
+    LlmGenerationError,
+    RetrievalError,
+)
 from apps.assistant.models import Conversation
 from apps.assistant.selectors import conversations_for_user, get_conversation_for_user
 from apps.assistant.serializers import (
+    ChatRequestSerializer,
     ConversationCreateSerializer,
     ConversationDetailSerializer,
     ConversationListSerializer,
+    MessageSerializer,
 )
-from apps.assistant.services import conversation_create
+from apps.assistant.services import chat_turn, conversation_create
+
+logger = logging.getLogger(__name__)
+
+
+def _assistant_error_response(
+    exc: AssistantError,
+    *,
+    status_code: int,
+) -> Response:
+    """Log internal cause; return a safe message for API clients."""
+    logger.error(
+        "Assistant request failed [%s]: %s",
+        exc.__class__.__name__,
+        exc.internal_message,
+    )
+    return Response(
+        {"success": False, "errors": {"detail": exc.user_message}},
+        status=status_code,
+    )
 
 
 class AssistantStatusView(APIView):
@@ -31,6 +61,63 @@ class AssistantStatusView(APIView):
                     "user_email": request.user.email,
                 },
             }
+        )
+
+
+class AssistantChatView(APIView):
+    """POST a message; receive a grounded RAG reply (Phase 2)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        """Run one chat turn for the authenticated user."""
+        serializer = ChatRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        message = serializer.validated_data["message"]
+        conversation_id = serializer.validated_data.get("conversation_id")
+
+        try:
+            result = chat_turn(
+                request.user,
+                message=message,
+                conversation_id=conversation_id,
+            )
+        except Conversation.DoesNotExist:
+            return Response(
+                {"success": False, "errors": {"conversation_id": "Not found."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        except (KnowledgeBaseNotIndexedError, RetrievalError) as exc:
+            return _assistant_error_response(
+                exc, status_code=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        except LlmConfigurationError as exc:
+            return _assistant_error_response(
+                exc, status_code=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        except LlmGenerationError as exc:
+            return _assistant_error_response(
+                exc, status_code=status.HTTP_502_BAD_GATEWAY
+            )
+        except AssistantError as exc:
+            return _assistant_error_response(
+                exc, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        return Response(
+            {
+                "success": True,
+                "data": {
+                    "conversation_id": result.conversation.pk,
+                    "user_message": MessageSerializer(result.user_message).data,
+                    "assistant_message": MessageSerializer(
+                        result.assistant_message
+                    ).data,
+                    "sources": [source.to_dict() for source in result.sources],
+                    "grounded_in_knowledge_base": result.grounded_in_knowledge_base,
+                },
+            },
+            status=status.HTTP_200_OK,
         )
 
 
