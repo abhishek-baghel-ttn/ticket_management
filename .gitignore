@@ -64,7 +64,9 @@ docker-data/
 
 # Node (Tailwind build artifacts — added in frontend phase)
 node_modules/
+frontend/dist/
 *.css.map
 
 # C2 vector store (generated)
 data/chroma/
+src/data/

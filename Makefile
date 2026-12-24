@@ -1,9 +1,10 @@
-.PHONY: help install install-dev migrate run test lint format docker-up docker-down build-css watch-css
+.PHONY: help install install-dev install-ai migrate run test lint format docker-up docker-down build-css watch-css ingest-kb
 
 help:
 	@echo "Available commands:"
 	@echo "  make install      Install production dependencies"
 	@echo "  make install-dev  Install development dependencies"
+	@echo "  make install-ai   Install C2 AI/RAG dependencies"
 	@echo "  make migrate      Run database migrations"
 	@echo "  make run          Start development server"
 	@echo "  make test         Run pytest"
@@ -19,6 +20,18 @@ install:
 
 install-dev:
 	pip install -r requirements-dev.txt
+
+install-ai:
+	pip install -r requirements-ai.txt
+
+ingest-kb:
+	python manage.py ingest_knowledge_base --reset
+
+assistant-install:
+	cd frontend && npm install
+
+assistant-dev:
+	cd frontend && npm run dev
 
 migrate:
 	python manage.py migrate
