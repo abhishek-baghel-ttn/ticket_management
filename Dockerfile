@@ -44,7 +44,7 @@ COPY . .
 COPY --from=frontend /app/node_modules ./node_modules
 COPY --from=frontend /app/src/static/css/main.css ./src/static/css/main.css
 
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app:/app/src
 ENV DJANGO_SETTINGS_MODULE=config.settings.development
 
 EXPOSE 8002
