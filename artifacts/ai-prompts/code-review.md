@@ -1,5 +1,22 @@
 # Code Review Prompt History
 
+## Session 2026-12-24 — Phase 3 + 4 review before commit
+
+### Prompt (summary)
+Review uncommitted MCP + memory work with Bugbot; fix blockers like prior review.
+
+### AI response (summary)
+Bugbot found 4 must-fix areas; applied watermark summarization, non-fatal summary, MCP error sanitization, minimal smoke env, prompt hardening. 133 tests pass.
+
+### Accepted
+Grouped commit plan in code-review-notes.
+
+### Changed
+Write-tool confirmations deferred to Phase 5.
+
+### Rejected (and why)
+—
+
 ## Session 2026-12-24 — C2 assistant uncommitted review and phased commits
 
 ### Prompt (summary)

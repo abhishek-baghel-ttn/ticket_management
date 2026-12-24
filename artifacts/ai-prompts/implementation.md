@@ -86,3 +86,37 @@ Abstain without LLM when retrieval empty; injection-safe system prompt.
 
 ### Rejected (and why)
 —
+
+## Session 2026-12-24 — C2 Phase 3 MCP ticket tools
+
+### Prompt (summary)
+Start Phase 3: stdio MCP server with five ticket tools calling DRF via injected JWT.
+
+### AI response (summary)
+Added `mcp_ticket_server` (FastMCP stdio, `DrfTicketClient`, five tools), Makefile/README, Docker `PYTHONPATH`, mocked + live_server integration tests (own ticket vs IDOR 404).
+
+### Accepted
+ADR-022: `ASSISTANT_USER_JWT` env only; no `user_id` tool args; DRF errors propagate as structured tool errors.
+
+### Changed
+—
+
+### Rejected (and why)
+—
+
+## Session 2026-12-24 — C2 Phase 4 conversation memory
+
+### Prompt (summary)
+Move to next phase after MCP: multi-turn memory and summarization.
+
+### AI response (summary)
+Added `memory.py`, extended prompts and `chat_turn`, env settings for recent/summary thresholds, three tests in `test_memory.py`.
+
+### Accepted
+Inject summary + recent turns into grounded human prompt; Gemini summarizes when thread exceeds threshold.
+
+### Changed
+Removed whole-turn `transaction.atomic` on `chat_turn` (LLM outside transaction).
+
+### Rejected (and why)
+—

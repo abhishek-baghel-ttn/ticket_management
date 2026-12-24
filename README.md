@@ -79,6 +79,34 @@ make assistant-dev      # Vite dev server on :5173
 
 Design notes: [`docs/ASSISTANT_UI_DESIGN.md`](docs/ASSISTANT_UI_DESIGN.md)
 
+### MCP ticket tools (Phase 3)
+
+Stdio MCP server (`mcp_ticket_server`) exposes ticket tools that call the same DRF APIs as the web UI, using a **server-injected** JWT (`ASSISTANT_USER_JWT`) — tools never accept `user_id`.
+
+```bash
+# Obtain an access token (e.g. POST /api/v1/auth/token/), then:
+export ASSISTANT_USER_JWT="<access>"
+export TICKET_API_BASE_URL=http://localhost:8002/api/v1
+make mcp-ticket-server
+```
+
+Tools: `get_ticket_details`, `search_tickets`, `create_ticket`, `add_ticket_comment`, `update_ticket_status`.
+
+**Do not** run `python -m mcp_ticket_server` alone in an interactive terminal — it speaks JSON-RPC on stdin and will log parse errors if no MCP client is connected.
+
+**Automated tests:** `pytest mcp_ticket_server/tests src/apps/assistant/tests/test_mcp_tools_integration.py`
+
+**Manual smoke test** (API up, valid access token):
+
+```bash
+curl -s -X POST http://localhost:8002/api/v1/auth/token/ \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"requestor@example.com","password":"changeme123"}'
+# Copy access (not refresh) into:
+export ASSISTANT_USER_JWT="eyJ..."
+make mcp-smoke-test
+```
+
 ## Seeded Users
 
 After running `make seed` (or `python manage.py seed_users`):

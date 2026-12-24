@@ -8,3 +8,13 @@
 | Docker `COPY . .` includes secrets/node_modules | `.dockerignore` |
 | Login page hard-coded passwords | `import.meta.env.DEV` only |
 | `ingest_knowledge_base` silent exit | `CommandError` |
+
+## 2026-12-24 — Phase 3 + 4
+
+| Finding | Fix |
+|--------|-----|
+| Re-summarize all history every turn | `summary_through_message_id` watermark |
+| Summary LLM failure kills chat | `try_summarize_conversation`; only when grounded |
+| MCP 5xx/HTML in tool errors | Generic HTTP messages in `_parse_error` |
+| Smoke test leaks full env | `get_default_environment()` + JWT vars only |
+| Untrusted ticket/memory in prompts | Extra system + MCP instructions |

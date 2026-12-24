@@ -1,4 +1,4 @@
-.PHONY: help install install-dev install-ai migrate run test lint format docker-up docker-down build-css watch-css ingest-kb
+.PHONY: help install install-dev install-ai migrate run test lint format docker-up docker-down build-css watch-css ingest-kb mcp-ticket-server
 
 help:
 	@echo "Available commands:"
@@ -33,6 +33,14 @@ assistant-install:
 assistant-dev:
 	cd frontend && npm run dev
 
+mcp-ticket-server:
+	@test -n "$$ASSISTANT_USER_JWT" || (echo "Set ASSISTANT_USER_JWT to a valid access token" && exit 1)
+	python -m mcp_ticket_server
+
+mcp-smoke-test:
+	@test -n "$$ASSISTANT_USER_JWT" || (echo "Set ASSISTANT_USER_JWT to a valid access token" && exit 1)
+	python scripts/mcp_smoke_test.py
+
 migrate:
 	python manage.py migrate
 
@@ -43,7 +51,7 @@ test:
 	pytest
 
 lint:
-	ruff check src conftest.py manage.py
+	ruff check src mcp_ticket_server conftest.py manage.py
 
 format:
 	black src conftest.py manage.py

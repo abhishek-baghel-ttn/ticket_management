@@ -1,41 +1,43 @@
 # Code Review Notes
 
-## Review Summary — 2026-12-24
+## Review Summary — 2026-12-24 (Phase 3 + 4 uncommitted)
 
-**Reviewer:** Bugbot subagent (Claude Sonnet) + follow-up fixes in-session.
+**Reviewer:** Bugbot (Sonnet) + in-session fixes.
 
-### Observations
+### Observations (from Bugbot)
 
-- Five **must-fix** items: stray `src/data/chroma`, `ValueError` leakage in chat view, unwrapped RAG failures, missing `.dockerignore`, hard-coded dev credentials in React login.
-- Several **nice-to-have** items deferred (rate limits, LLM timeout, transaction scope across Gemini, conversation history in prompts, JWT refresh in SPA).
+- **Memory:** Re-summarized full history every turn after threshold; summarization could 502 the chat; ran on abstention path.
+- **MCP:** Raw HTML/5xx bodies forwarded to tools; full `os.environ` in smoke test; missing stderr logging on unexpected failures.
+- **Security (deferred to Phase 5):** MCP write tools + untrusted ticket text — mitigated with instructions; confirmations still required when wiring LangGraph.
 
 ### Changes Made After Review
 
-- Added `.dockerignore`, `src/data/` to `.gitignore`, removed stray Chroma sqlite.
-- `RetrievalError`, wrapped Chroma/retrieve; KB index check before persisting messages.
-- Removed `ValueError` handler from `AssistantChatView`; log unhandled API errors in `custom_exception_handler`.
-- React login seeds credentials only when `import.meta.env.DEV`.
-- `ingest_knowledge_base` raises `CommandError` on failure.
-- Tests for KB-not-indexed and retrieval safe messages; reverted cosmetic migration/ticket formatting diffs.
+| # | Fix |
+|---|-----|
+| 1 | `summary_through_message_id` watermark + only fold new messages; transcript cap |
+| 2 | `try_summarize_conversation` — non-fatal; summarization only on grounded (chunk) path |
+| 3 | MCP `_parse_error` sanitizes non-JSON and 5xx |
+| 4 | Prompt/server instructions: untrusted memory + tool output |
+| 5 | Smoke test uses `get_default_environment()` + explicit JWT only |
+| 6 | MCP logs unexpected tool failures to stderr |
+| 7 | Message ordering tie-break `id`; clamp recent message limit ≥ 1 |
+| 8 | Test for HTML 500 body; stricter summary assertion |
 
-### Suggestions Rejected (and why)
+### Suggestions deferred (Phase 5 / 7)
 
-- **Rate limiting / LLM timeout:** valid for production; out of scope for current milestone (documented for Phase 7).
-- **Narrow transaction around Gemini:** architectural improvement; follow-up issue.
-- **Update `.cursor/rules/02-frontend.mdc`:** note in PR / Phase 7 docs (React is intentional for C2).
+- Rate limits, MCP JWT refresh for long-lived stdio, `select_for_update` on summary, write-tool confirmations, more MCP integration tests (transition/comment).
 
-### Commit Plan (approved)
+### Validation
 
-1. `feat(assistant): add RAG ingest, Chroma retrieval, and tests`
-2. `feat(assistant): add grounded Gemini chat API with safe errors`
-3. `feat: add React support assistant UI, CORS, and dashboard FAB`
-4. `chore: harden Docker and document assistant dev workflow`
+- `make lint` — pass
+- `make test` — 133 passed, 1 skipped
+
+### Commit plan (when user approves)
+
+1. `feat(mcp): add stdio ticket tools backed by DRF with injected JWT`
+2. `feat(assistant): add conversation memory with incremental summarization`
+3. `chore: mcp smoke test, Makefile, docs, migration`
 
 ### Commits created
 
-| Hash | Message |
-|------|---------|
-| `9865868` | feat(assistant): add RAG ingest, Chroma retrieval, and tests |
-| `7f66aa4` | feat(assistant): add grounded Gemini chat API with safe errors |
-| `e0547c5` | feat: add React support assistant UI and dashboard entry FAB |
-| `ee075c3` | chore: harden Docker for assistant and document dev workflow |
+_(pending user request)_
