@@ -40,4 +40,8 @@
 
 ### Commits created
 
-_(pending user request)_
+| Hash | Message |
+|------|---------|
+| `ef968f7` | feat(mcp): add stdio ticket tools backed by DRF with injected JWT |
+| `4dd14c1` | feat(assistant): add conversation memory with incremental summarization |
+| `3761c70` | chore: add MCP smoke test, docs, and Phase 3–4 review artifacts |
