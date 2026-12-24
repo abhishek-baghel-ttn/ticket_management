@@ -132,3 +132,9 @@
 **Decision**: Implement an MCP server (official Python SDK) whose ticket tools call existing `/api/v1/` endpoints via HTTP with a server-injected Bearer token — never a `user_id` argument from the LLM.
 
 **Why**: Authorization stays in Django (`permissions.py`, selectors). Satisfies assessment scenario 8 and mirrors real-world “AI acts as the logged-in user” patterns.
+
+## ADR-023: In-Process Ticket Tools for Chat Agent
+
+**Decision**: The React chat agent invokes ticket operations via `apps.assistant.agent.ticket_internal` (selectors + services) using the authenticated `User` from the chat request. MCP and manual smoke tests continue to use `DrfTicketClient` over HTTP with `ASSISTANT_USER_JWT`.
+
+**Why**: A single-worker Gunicorn process deadlocks when handling `POST /assistant/chat/` and synchronously calling the same app over HTTP on `:8002`. In-process calls preserve RBAC, remove latency, and keep MCP/HTTP parity for external tool hosts.

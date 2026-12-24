@@ -1,4 +1,4 @@
-.PHONY: help install install-dev install-ai migrate run test lint format docker-up docker-down build-css watch-css ingest-kb mcp-ticket-server
+.PHONY: help install install-dev install-ai migrate run test test-assistant lint format docker-up docker-down build-css watch-css ingest-kb mcp-ticket-server
 
 help:
 	@echo "Available commands:"
@@ -49,6 +49,9 @@ run:
 
 test:
 	pytest
+
+test-assistant:
+	pytest -m "assistant and not slow"
 
 lint:
 	ruff check src mcp_ticket_server conftest.py manage.py

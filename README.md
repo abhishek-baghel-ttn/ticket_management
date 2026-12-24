@@ -79,6 +79,12 @@ make assistant-dev      # Vite dev server on :5173
 
 Design notes: [`docs/ASSISTANT_UI_DESIGN.md`](docs/ASSISTANT_UI_DESIGN.md)
 
+**Demo script & scenario matrix:** [`docs/C2_ASSISTANT_DEMO.md`](docs/C2_ASSISTANT_DEMO.md)
+
+**Chat ticket actions** call Django services **in-process** (same RBAC as the API). `TICKET_API_BASE_URL` is for MCP smoke tests, not the React chat path.
+
+**Tests:** `make test-assistant` (pytest marker `assistant`).
+
 ### MCP ticket tools (Phase 3)
 
 Stdio MCP server (`mcp_ticket_server`) exposes ticket tools that call the same DRF APIs as the web UI, using a **server-injected** JWT (`ASSISTANT_USER_JWT`) — tools never accept `user_id`.
@@ -113,7 +119,7 @@ After running `make seed` (or `python manage.py seed_users`):
 
 | Email | Name | Role | Password |
 |-------|------|------|----------|
-| requestor@example.com | Emily Carter | requestor | changeme123 |
+| requestor@example.com | Abhishek | requestor | changeme123 |
 | agent@example.com | Marcus Johnson | agent | changeme123 |
 | admin@example.com | Sarah Mitchell | admin | changeme123 |
 
