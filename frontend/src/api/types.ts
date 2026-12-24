@@ -12,12 +12,21 @@ export type SourceCitation = {
   similarity: number;
 };
 
+export type PendingAction = {
+  tool: string;
+  arguments: Record<string, unknown>;
+  summary: string;
+};
+
 export type ChatResponseData = {
   conversation_id: number;
   user_message: ApiMessage;
   assistant_message: ApiMessage;
   sources: SourceCitation[];
   grounded_in_knowledge_base: boolean;
+  requires_confirmation: boolean;
+  confirmation_prompt: string | null;
+  pending_action: PendingAction | null;
 };
 
 export type ConversationSummary = {
@@ -30,6 +39,7 @@ export type ConversationSummary = {
 
 export type ConversationDetail = ConversationSummary & {
   messages: ApiMessage[];
+  pending_action: PendingAction | null;
 };
 
 export type ApiSuccess<T> = {

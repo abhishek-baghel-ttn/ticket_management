@@ -1,12 +1,13 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { ApiMessage, SourceCitation } from "../api/types";
-import { SourceChips } from "./SourceChips";
+import { ResponseSourceToggle } from "./ResponseSourceToggle";
 
 type Props = {
   message: ApiMessage;
   sources?: SourceCitation[];
   grounded?: boolean;
+  userInitial?: string;
 };
 
 function formatTime(iso: string): string {
@@ -16,19 +17,31 @@ function formatTime(iso: string): string {
   });
 }
 
-export function MessageBubble({ message, sources = [], grounded }: Props) {
+export function MessageBubble({
+  message,
+  sources = [],
+  grounded,
+  userInitial = "U",
+}: Props) {
   const isUser = message.role === "user";
+  const initial = userInitial.charAt(0).toUpperCase() || "U";
 
   if (isUser) {
     return (
-      <div className="flex justify-end animate-fade-up">
+      <div className="flex justify-end gap-2 animate-fade-up">
         <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-chat-outgoing px-3 py-2 shadow-bubble md:max-w-[65%]">
-          <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-chat-outgoing-text">
+          <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-chat-outgoing-text">
             {message.content}
           </p>
           <p className="mt-1 text-right text-[11px] text-chat-meta">
             {formatTime(message.created_at)}
           </p>
+        </div>
+        <div
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-700 text-xs font-bold text-white shadow-sm"
+          aria-hidden
+        >
+          {initial}
         </div>
       </div>
     );
@@ -53,17 +66,7 @@ export function MessageBubble({ message, sources = [], grounded }: Props) {
               {message.content}
             </ReactMarkdown>
           </div>
-          {grounded === true && (
-            <p className="mt-2 text-[11px] font-medium text-primary-700">
-              From knowledge base
-            </p>
-          )}
-          {grounded === false && (
-            <p className="mt-2 text-[11px] font-medium text-amber-800">
-              Not in knowledge base
-            </p>
-          )}
-          <SourceChips sources={sources} />
+          <ResponseSourceToggle grounded={grounded} sources={sources} />
           <p className="mt-1 text-right text-[11px] text-chat-meta">
             {formatTime(message.created_at)}
           </p>

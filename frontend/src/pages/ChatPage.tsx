@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   ApiRequestError,
+  getAssistantStatus,
   getConversation,
   listConversations,
   sendChatMessage,
@@ -11,8 +12,15 @@ import type {
   ConversationSummary,
   SourceCitation,
 } from "../api/types";
-import { clearTokens, getUserEmail } from "../auth/token";
+import {
+  clearTokens,
+  getUserEmail,
+  getUserName,
+  setUserName,
+} from "../auth/token";
 import { ChatComposer } from "../components/ChatComposer";
+import { ChatWelcome, displayNameFromEmail } from "../components/ChatWelcome";
+import { ConfirmationBar } from "../components/ConfirmationBar";
 import { ConversationSidebar } from "../components/ConversationSidebar";
 import { MessageBubble } from "../components/MessageBubble";
 
@@ -21,14 +29,20 @@ type MessageMeta = {
   grounded?: boolean;
 };
 
-const SUGGESTIONS = [
-  "What is your ticket resolution or SLA policy?",
-  "My issue is affecting all users. What priority should I select?",
-  "What is the refund policy for Amazon?",
-];
+function optimisticUserMessage(content: string): ApiMessage {
+  return {
+    id: -Date.now(),
+    role: "user",
+    content,
+    created_at: new Date().toISOString(),
+  };
+}
 
 export function ChatPage() {
   const navigate = useNavigate();
+  const { conversationId: conversationIdParam } = useParams<{
+    conversationId?: string;
+  }>();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<number | null>(
     null,
@@ -41,8 +55,15 @@ export function ChatPage() {
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [confirmationPrompt, setConfirmationPrompt] = useState<string | null>(
+    null,
+  );
+  const [loadingThread, setLoadingThread] = useState(false);
   const threadEndRef = useRef<HTMLDivElement>(null);
   const email = getUserEmail() ?? "User";
+  const [displayName, setDisplayName] = useState(
+    () => getUserName() ?? displayNameFromEmail(email),
+  );
   const ticketsUrl =
     import.meta.env.VITE_TICKETS_APP_URL ?? "http://localhost:8002/dashboard/";
 
@@ -63,16 +84,67 @@ export function ChatPage() {
   }, [refreshConversations]);
 
   useEffect(() => {
+    let cancelled = false;
+    const hydrateProfile = async () => {
+      try {
+        const status = await getAssistantStatus();
+        if (cancelled || !status.user_name) {
+          return;
+        }
+        setUserName(status.user_name);
+        setDisplayName(status.user_name);
+      } catch (err) {
+        if (err instanceof ApiRequestError && err.status === 401) {
+          clearTokens();
+          navigate("/login", { replace: true });
+        }
+      }
+    };
+    void hydrateProfile();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
+  useEffect(() => {
+    if (!conversationIdParam) {
+      setActiveConversationId(null);
+      setMessages([]);
+      setMessageMeta({});
+      setConfirmationPrompt(null);
+      return;
+    }
+    const parsed = Number.parseInt(conversationIdParam, 10);
+    if (Number.isNaN(parsed)) {
+      navigate("/chat", { replace: true });
+      return;
+    }
+    if (parsed === activeConversationId && messages.length > 0) {
+      return;
+    }
+    void loadConversation(parsed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load when route id changes
+  }, [conversationIdParam]);
+
   const loadConversation = async (id: number) => {
+    setLoadingThread(true);
     setActiveConversationId(id);
     setSidebarOpen(false);
+    if (conversationIdParam !== String(id)) {
+      navigate(`/chat/${id}`, { replace: false });
+    }
     try {
       const detail = await getConversation(id);
       setMessages(detail.messages);
       setMessageMeta({});
+      const pending = detail.pending_action;
+      setConfirmationPrompt(
+        pending?.summary ? pending.summary : null,
+      );
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 401) {
         clearTokens();
@@ -80,6 +152,8 @@ export function ChatPage() {
         return;
       }
       setToast(err instanceof Error ? err.message : "Could not load chat.");
+    } finally {
+      setLoadingThread(false);
     }
   };
 
@@ -88,7 +162,39 @@ export function ChatPage() {
     setMessages([]);
     setMessageMeta({});
     setDraft("");
+    setConfirmationPrompt(null);
     setSidebarOpen(false);
+    navigate("/chat", { replace: true });
+  };
+
+  const applyChatResponse = async (
+    data: Awaited<ReturnType<typeof sendChatMessage>>,
+    replaceOptimisticId?: number,
+  ) => {
+    if (activeConversationId === null) {
+      setActiveConversationId(data.conversation_id);
+      navigate(`/chat/${data.conversation_id}`, { replace: true });
+    }
+    setMessages((prev) => {
+      const base =
+        replaceOptimisticId !== undefined
+          ? prev.filter((message) => message.id !== replaceOptimisticId)
+          : prev;
+      return [...base, data.user_message, data.assistant_message];
+    });
+    setMessageMeta((prev) => ({
+      ...prev,
+      [data.assistant_message.id]: {
+        sources: data.sources,
+        grounded: data.grounded_in_knowledge_base,
+      },
+    }));
+    setConfirmationPrompt(
+      data.requires_confirmation && data.confirmation_prompt
+        ? data.confirmation_prompt
+        : null,
+    );
+    await refreshConversations();
   };
 
   const handleSend = async (text?: string) => {
@@ -99,25 +205,15 @@ export function ChatPage() {
     setDraft("");
     setSending(true);
     setToast(null);
+    const pendingUser = optimisticUserMessage(content);
+    setMessages((prev) => [...prev, pendingUser]);
     try {
-      const data = await sendChatMessage(content, activeConversationId);
-      if (activeConversationId === null) {
-        setActiveConversationId(data.conversation_id);
-      }
-      setMessages((prev) => [
-        ...prev,
-        data.user_message,
-        data.assistant_message,
-      ]);
-      setMessageMeta((prev) => ({
-        ...prev,
-        [data.assistant_message.id]: {
-          sources: data.sources,
-          grounded: data.grounded_in_knowledge_base,
-        },
-      }));
-      await refreshConversations();
+      const data = await sendChatMessage(content, {
+        conversationId: activeConversationId,
+      });
+      await applyChatResponse(data, pendingUser.id);
     } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
       if (err instanceof ApiRequestError) {
         if (err.status === 401) {
           clearTokens();
@@ -129,6 +225,60 @@ export function ChatPage() {
         setToast("Something went wrong. Please try again.");
       }
       setDraft(content);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleConfirmPending = async () => {
+    if (sending || !confirmationPrompt) {
+      return;
+    }
+    setSending(true);
+    setToast(null);
+    const pendingUser = optimisticUserMessage("Confirm");
+    setMessages((prev) => [...prev, pendingUser]);
+    try {
+      const data = await sendChatMessage("", {
+        conversationId: activeConversationId,
+        confirmPending: true,
+      });
+      await applyChatResponse(data, pendingUser.id);
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
+      if (err instanceof ApiRequestError && err.status === 401) {
+        clearTokens();
+        navigate("/login", { replace: true });
+        return;
+      }
+      setToast(err instanceof Error ? err.message : "Could not confirm.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleCancelPending = async () => {
+    if (sending || !confirmationPrompt) {
+      return;
+    }
+    setSending(true);
+    setToast(null);
+    const pendingUser = optimisticUserMessage("Cancel");
+    setMessages((prev) => [...prev, pendingUser]);
+    try {
+      const data = await sendChatMessage("", {
+        conversationId: activeConversationId,
+        cancelPending: true,
+      });
+      await applyChatResponse(data, pendingUser.id);
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
+      if (err instanceof ApiRequestError && err.status === 401) {
+        clearTokens();
+        navigate("/login", { replace: true });
+        return;
+      }
+      setToast(err instanceof Error ? err.message : "Could not cancel.");
     } finally {
       setSending(false);
     }
@@ -187,8 +337,13 @@ export function ChatPage() {
               Support Assistant
             </h1>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-chat-meta sm:inline">{email}</span>
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-semibold text-chat-outgoing-text">
+                {displayName}
+              </p>
+              <p className="text-xs text-chat-meta">{email}</p>
+            </div>
             <button
               type="button"
               onClick={logout}
@@ -204,30 +359,16 @@ export function ChatPage() {
           aria-live="polite"
         >
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
-            {messages.length === 0 && !sending && (
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-chat-accent text-2xl font-bold text-white shadow-lg">
-                  AI
-                </div>
-                <p className="text-lg font-medium text-chat-outgoing-text">
-                  Ask about policies & how-tos
-                </p>
-                <p className="mt-1 max-w-sm text-sm text-chat-meta">
-                  Answers are grounded in the support knowledge base when
-                  possible.
-                </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  {SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => void handleSend(suggestion)}
-                      className="rounded-full border border-white bg-white/90 px-4 py-2 text-sm text-chat-outgoing-text shadow-sm transition hover:border-chat-accent hover:text-primary-800"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
+            {messages.length === 0 && !sending && !conversationIdParam && (
+              <ChatWelcome
+                displayName={displayName}
+                onSuggestionClick={(text) => void handleSend(text)}
+              />
+            )}
+
+            {loadingThread && messages.length === 0 && conversationIdParam && (
+              <div className="py-16 text-center text-sm text-chat-meta">
+                Loading conversation…
               </div>
             )}
 
@@ -237,6 +378,7 @@ export function ChatPage() {
                 <MessageBubble
                   key={message.id}
                   message={message}
+                  userInitial={displayName}
                   sources={meta?.sources}
                   grounded={
                     message.role === "assistant" ? meta?.grounded : undefined
@@ -267,6 +409,15 @@ export function ChatPage() {
           <div className="bg-red-50 px-4 py-2 text-center text-sm text-red-700">
             {toast}
           </div>
+        )}
+
+        {confirmationPrompt && (
+          <ConfirmationBar
+            prompt={confirmationPrompt}
+            disabled={sending}
+            onConfirm={() => void handleConfirmPending()}
+            onCancel={() => void handleCancelPending()}
+          />
         )}
 
         <ChatComposer

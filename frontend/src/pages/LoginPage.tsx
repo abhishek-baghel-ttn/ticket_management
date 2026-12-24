@@ -23,7 +23,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       const tokens = await login(email.trim(), password);
-      storeTokens(email.trim(), tokens);
+      storeTokens(email.trim(), tokens, tokens.name);
       navigate("/chat", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed.");

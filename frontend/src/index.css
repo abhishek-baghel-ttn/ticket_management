@@ -22,4 +22,8 @@
         transparent 40%
       );
   }
+
+  .chat-welcome-card {
+    backdrop-filter: blur(8px);
+  }
 }

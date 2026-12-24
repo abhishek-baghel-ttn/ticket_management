@@ -90,10 +90,17 @@ async function request<T>(
   return body.data;
 }
 
+export type LoginResponse = {
+  access: string;
+  refresh: string;
+  name?: string;
+  email?: string;
+};
+
 export async function login(
   email: string,
   password: string,
-): Promise<{ access: string; refresh: string }> {
+): Promise<LoginResponse> {
   const response = await fetch(`${API_BASE}/auth/token/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -104,24 +111,44 @@ export async function login(
       detail: "Invalid email or password.",
     });
   }
-  return response.json() as Promise<{ access: string; refresh: string }>;
+  return response.json() as Promise<LoginResponse>;
 }
+
+export type ChatSendOptions = {
+  conversationId?: number | null;
+  confirmPending?: boolean;
+  cancelPending?: boolean;
+};
 
 export function sendChatMessage(
   message: string,
-  conversationId?: number | null,
+  options: ChatSendOptions = {},
 ): Promise<ChatResponseData> {
+  const { conversationId = null, confirmPending = false, cancelPending = false } =
+    options;
   return request<ChatResponseData>("/assistant/chat/", {
     method: "POST",
     body: JSON.stringify({
       message,
-      conversation_id: conversationId ?? null,
+      conversation_id: conversationId,
+      confirm_pending: confirmPending,
+      cancel_pending: cancelPending,
     }),
   });
 }
 
 export function listConversations(): Promise<ConversationSummary[]> {
   return request<ConversationSummary[]>("/assistant/conversations/");
+}
+
+export type AssistantStatusData = {
+  status: string;
+  user_email: string;
+  user_name: string;
+};
+
+export function getAssistantStatus(): Promise<AssistantStatusData> {
+  return request<AssistantStatusData>("/assistant/status/");
 }
 
 export function getConversation(id: number): Promise<ConversationDetail> {
