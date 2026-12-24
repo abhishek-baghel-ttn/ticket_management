@@ -52,3 +52,37 @@ Django assistant app with JWT-protected status/conversation endpoints; Chroma pa
 
 ### Rejected (and why)
 —
+
+## Session 2026-12-22 — C2 Phase 1 RAG pipeline
+
+### Prompt (summary)
+Proceed with Phase 1: ingest, Chroma, sentence-transformers retrieval, tests.
+
+### AI response (summary)
+Added `apps/assistant/rag/*`, `ingest_knowledge_base` command, `make ingest-kb` / `make install-ai`, RAG settings, unit + mocked retrieve tests, optional slow integration test.
+
+### Accepted
+Heading-aware Markdown chunking, cosine similarity threshold for abstention.
+
+### Changed
+—
+
+### Rejected (and why)
+—
+
+## Session 2026-12-23 — C2 Phase 2 grounded chat API
+
+### Prompt (summary)
+Start Phase 2: Gemini + RAG chat endpoint with persistence and abstention.
+
+### AI response (summary)
+Added prompts, Gemini LLM client, `chat_turn` service, `POST /api/v1/assistant/chat/`, error mapping, pytest with mocked retrieve/LLM.
+
+### Accepted
+Abstain without LLM when retrieval empty; injection-safe system prompt.
+
+### Changed
+—
+
+### Rejected (and why)
+—

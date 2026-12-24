@@ -64,7 +64,20 @@ make migrate   # Run migrations
 make seed      # Seed development users
 make build-css # Build Tailwind CSS
 make watch-css # Watch and rebuild CSS during development
+make ingest-kb # Index RAG knowledge into Chroma
+make assistant-install  # npm install for React chat UI
+make assistant-dev      # Vite dev server on :5173
 ```
+
+## Support Assistant (React chat UI)
+
+1. Ensure API is running (`docker compose up` or `make run`) and `GOOGLE_API_KEY` is set.
+2. Run `python manage.py ingest_knowledge_base --reset` once.
+3. Copy `frontend/.env.example` → `frontend/.env` (defaults: API `http://localhost:8002/api/v1`).
+4. `make assistant-install && make assistant-dev`
+5. Open `http://localhost:5173/chat` — or use **Support Assistant** in the Django navbar.
+
+Design notes: [`docs/ASSISTANT_UI_DESIGN.md`](docs/ASSISTANT_UI_DESIGN.md)
 
 ## Seeded Users
 

@@ -35,8 +35,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt
+COPY requirements.txt requirements-dev.txt requirements-ai.txt ./
+RUN pip install -r requirements-dev.txt && pip install -r requirements-ai.txt
 
 COPY . .
 

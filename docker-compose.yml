@@ -24,7 +24,7 @@ services:
       sh -c "npm run build:css &&
              python manage.py migrate &&
              python manage.py seed_users &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8002 --chdir src"
+             gunicorn config.wsgi:application --bind 0.0.0.0:8002 --chdir src --timeout 120"
     volumes:
       - .:/app
     ports:

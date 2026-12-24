@@ -1,21 +1,10 @@
-# Review Fixes
+# Review Fixes — 2026-12-24
 
-## 2026-07-17 — M4 frontend integration
-
-No code fixes required after review.
-
-### Documentation tweak
-- `docs/PROJECT_STATUS.md`: removed stale "Wire CSS build into Docker image" next task (already implemented).
-
-## 2026-07-21 — M5 testing
-
-No code fixes required after review.
-
-## 2026-07-21 — CSV export bugs
-
-No code fixes required after review.
-
-### Documentation updates
-- `artifacts/api-contract.md`: export scope and sentence-case column names.
-- `docs/DECISIONS.md` ADR-013: export matches dashboard visibility.
-- `docs/ARCHITECTURE.md`: CSV export flow updated.
+| Finding | Fix |
+|--------|-----|
+| `src/data/chroma` committable | `.gitignore` + delete directory |
+| Chat `ValueError` leaks internals | Removed branch; wrap retrieval in `RetrievalError` |
+| RAG/Chroma failures unlogged | `RetrievalError` + `_assistant_error_response` / handler logging |
+| Docker `COPY . .` includes secrets/node_modules | `.dockerignore` |
+| Login page hard-coded passwords | `import.meta.env.DEV` only |
+| `ingest_knowledge_base` silent exit | `CommandError` |
