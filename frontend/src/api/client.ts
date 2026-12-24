@@ -1,4 +1,9 @@
-import { getAccessToken } from "../auth/token";
+import {
+  clearTokens,
+  ensureValidAccessToken,
+  getAccessToken,
+  refreshAccessToken,
+} from "../auth/token";
 import type {
   ApiError,
   ApiSuccess,
@@ -8,6 +13,8 @@ import type {
 } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
+
+export const SESSION_EXPIRED_DETAIL = "Session expired. Please sign in again.";
 
 export class ApiRequestError extends Error {
   status: number;
@@ -25,10 +32,34 @@ export class ApiRequestError extends Error {
   }
 }
 
+async function parseResponseBody<T>(
+  response: Response,
+): Promise<ApiSuccess<T> | ApiError | null> {
+  const text = await response.text();
+  if (!text) {
+    return null;
+  }
+  return JSON.parse(text) as ApiSuccess<T> | ApiError;
+}
+
+function throwApiError(
+  response: Response,
+  body: ApiSuccess<unknown> | ApiError | null,
+): never {
+  const errors =
+    body && "errors" in body
+      ? body.errors
+      : { detail: response.statusText || SESSION_EXPIRED_DETAIL };
+  throw new ApiRequestError(response.status, errors as Record<string, unknown>);
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
+  retryOnUnauthorized = true,
 ): Promise<T> {
+  await ensureValidAccessToken();
+
   const headers = new Headers(options.headers);
   headers.set("Content-Type", "application/json");
   const token = getAccessToken();
@@ -41,16 +72,19 @@ async function request<T>(
     headers,
   });
 
-  let body: ApiSuccess<T> | ApiError | null = null;
-  const text = await response.text();
-  if (text) {
-    body = JSON.parse(text) as ApiSuccess<T> | ApiError;
+  if (response.status === 401 && retryOnUnauthorized) {
+    const newAccess = await refreshAccessToken();
+    if (newAccess) {
+      return request<T>(path, options, false);
+    }
+    clearTokens();
+    throw new ApiRequestError(401, { detail: SESSION_EXPIRED_DETAIL });
   }
 
+  const body = await parseResponseBody<T>(response);
+
   if (!response.ok || !body || body.success === false) {
-    const errors =
-      body && "errors" in body ? body.errors : { detail: response.statusText };
-    throw new ApiRequestError(response.status, errors as Record<string, unknown>);
+    throwApiError(response, body);
   }
 
   return body.data;
