@@ -52,7 +52,7 @@
 | `6cd3b9d` | test(assistant): agent, confirmation, and scenario coverage |
 | `b75a308` | feat(users): display name on login; seed Abhishek |
 | `dda659c` | feat(frontend): chat UX and conversation persistence |
-| `2216333` | docs: C2 demo guide and Phase 7 architecture |
+| `2216333` | docs: assistant demo guide and Phase 7 architecture |
 | `b53ab7f` | chore: review and implementation artifacts |
 
 ### Prior review — 2026-12-24 (Phase 5 pre-test)

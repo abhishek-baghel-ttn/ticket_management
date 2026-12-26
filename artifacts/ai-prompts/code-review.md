@@ -17,10 +17,10 @@ Write-tool confirmations deferred to Phase 5.
 ### Rejected (and why)
 —
 
-## Session 2026-12-24 — C2 assistant uncommitted review and phased commits
+## Session 2026-12-24 — Assistant uncommitted review and phased commits
 
 ### Prompt (summary)
-Review uncommitted C2 work with Sonnet/Bugbot; fix blockers; commit by phase.
+Review uncommitted assistant work with Sonnet/Bugbot; fix blockers; commit by phase.
 
 ### AI response (summary)
 Bugbot found 5 must-fix items (Chroma gitignore, error leakage, RAG wrapping, .dockerignore, login credentials). Fixed all, 122 tests passed, four commits after Phase 0 foundation.
