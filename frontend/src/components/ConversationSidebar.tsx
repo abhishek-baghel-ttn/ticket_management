@@ -5,6 +5,7 @@ type Props = {
   activeId: number | null;
   onSelect: (id: number) => void;
   onNewChat: () => void;
+  navigationDisabled?: boolean;
 };
 
 function formatPreview(iso: string): string {
@@ -17,6 +18,7 @@ export function ConversationSidebar({
   activeId,
   onSelect,
   onNewChat,
+  navigationDisabled = false,
 }: Props) {
   return (
     <aside className="flex h-full w-full flex-col border-r border-gray-200 bg-chat-sidebar md:w-96">
@@ -25,7 +27,8 @@ export function ConversationSidebar({
         <button
           type="button"
           onClick={onNewChat}
-          className="rounded-full bg-chat-accent px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-chat-accent-hover active:scale-95"
+          disabled={navigationDisabled}
+          className="rounded-full bg-chat-accent px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-chat-accent-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           New chat
         </button>
@@ -42,8 +45,9 @@ export function ConversationSidebar({
             <li key={conversation.id}>
               <button
                 type="button"
+                disabled={navigationDisabled}
                 onClick={() => onSelect(conversation.id)}
-                className={`flex w-full gap-3 border-b border-gray-100 px-4 py-3 text-left transition hover:bg-chat-sidebar-hover ${
+                className={`flex w-full gap-3 border-b border-gray-100 px-4 py-3 text-left transition hover:bg-chat-sidebar-hover disabled:cursor-not-allowed disabled:opacity-50 ${
                   selected
                     ? "border-l-4 border-l-chat-accent bg-chat-sidebar-hover"
                     : "border-l-4 border-l-transparent"

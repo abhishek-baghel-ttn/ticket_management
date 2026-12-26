@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ApiRequestError,
@@ -19,10 +19,12 @@ import {
   setUserName,
 } from "../auth/token";
 import { ChatComposer } from "../components/ChatComposer";
+import { ChatDateSeparator } from "../components/ChatDateSeparator";
 import { ChatWelcome, displayNameFromEmail } from "../components/ChatWelcome";
 import { ConfirmationBar } from "../components/ConfirmationBar";
 import { ConversationSidebar } from "../components/ConversationSidebar";
 import { MessageBubble } from "../components/MessageBubble";
+import { formatChatDateLabel, isSameChatDay } from "../utils/chatDate";
 
 type MessageMeta = {
   sources?: SourceCitation[];
@@ -60,6 +62,11 @@ export function ChatPage() {
   );
   const [loadingThread, setLoadingThread] = useState(false);
   const threadEndRef = useRef<HTMLDivElement>(null);
+  const activeConversationRef = useRef<number | null>(activeConversationId);
+
+  useEffect(() => {
+    activeConversationRef.current = activeConversationId;
+  }, [activeConversationId]);
   const email = getUserEmail() ?? "User";
   const [displayName, setDisplayName] = useState(
     () => getUserName() ?? displayNameFromEmail(email),
@@ -169,10 +176,23 @@ export function ChatPage() {
 
   const applyChatResponse = async (
     data: Awaited<ReturnType<typeof sendChatMessage>>,
-    replaceOptimisticId?: number,
+    replaceOptimisticId: number | undefined,
+    requestConversationId: number | null,
   ) => {
-    if (activeConversationId === null) {
+    if (activeConversationRef.current !== requestConversationId) {
+      await refreshConversations();
+      return;
+    }
+    if (
+      requestConversationId !== null
+      && data.conversation_id !== requestConversationId
+    ) {
+      await refreshConversations();
+      return;
+    }
+    if (requestConversationId === null) {
       setActiveConversationId(data.conversation_id);
+      activeConversationRef.current = data.conversation_id;
       navigate(`/chat/${data.conversation_id}`, { replace: true });
     }
     setMessages((prev) => {
@@ -206,12 +226,13 @@ export function ChatPage() {
     setSending(true);
     setToast(null);
     const pendingUser = optimisticUserMessage(content);
+    const requestConversationId = activeConversationId;
     setMessages((prev) => [...prev, pendingUser]);
     try {
       const data = await sendChatMessage(content, {
-        conversationId: activeConversationId,
+        conversationId: requestConversationId,
       });
-      await applyChatResponse(data, pendingUser.id);
+      await applyChatResponse(data, pendingUser.id, requestConversationId);
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
       if (err instanceof ApiRequestError) {
@@ -237,13 +258,14 @@ export function ChatPage() {
     setSending(true);
     setToast(null);
     const pendingUser = optimisticUserMessage("Confirm");
+    const requestConversationId = activeConversationId;
     setMessages((prev) => [...prev, pendingUser]);
     try {
       const data = await sendChatMessage("", {
-        conversationId: activeConversationId,
+        conversationId: requestConversationId,
         confirmPending: true,
       });
-      await applyChatResponse(data, pendingUser.id);
+      await applyChatResponse(data, pendingUser.id, requestConversationId);
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
       if (err instanceof ApiRequestError && err.status === 401) {
@@ -264,13 +286,14 @@ export function ChatPage() {
     setSending(true);
     setToast(null);
     const pendingUser = optimisticUserMessage("Cancel");
+    const requestConversationId = activeConversationId;
     setMessages((prev) => [...prev, pendingUser]);
     try {
       const data = await sendChatMessage("", {
-        conversationId: activeConversationId,
+        conversationId: requestConversationId,
         cancelPending: true,
       });
-      await applyChatResponse(data, pendingUser.id);
+      await applyChatResponse(data, pendingUser.id, requestConversationId);
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== pendingUser.id));
       if (err instanceof ApiRequestError && err.status === 401) {
@@ -310,6 +333,7 @@ export function ChatPage() {
             activeId={activeConversationId}
             onSelect={(id) => void loadConversation(id)}
             onNewChat={startNewChat}
+            navigationDisabled={sending}
           />
         </div>
       </div>
@@ -372,18 +396,28 @@ export function ChatPage() {
               </div>
             )}
 
-            {messages.map((message) => {
+            {messages.map((message, index) => {
               const meta = messageMeta[message.id];
+              const previous = index > 0 ? messages[index - 1] : null;
+              const showDate =
+                !previous ||
+                !isSameChatDay(previous.created_at, message.created_at);
               return (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  userInitial={displayName}
-                  sources={meta?.sources}
-                  grounded={
-                    message.role === "assistant" ? meta?.grounded : undefined
-                  }
-                />
+                <Fragment key={message.id}>
+                  {showDate && (
+                    <ChatDateSeparator
+                      label={formatChatDateLabel(message.created_at)}
+                    />
+                  )}
+                  <MessageBubble
+                    message={message}
+                    userInitial={displayName}
+                    sources={meta?.sources}
+                    grounded={
+                      message.role === "assistant" ? meta?.grounded : undefined
+                    }
+                  />
+                </Fragment>
               );
             })}
 
