@@ -19,7 +19,7 @@ def test_document_type_from_source() -> None:
 
 def test_chunk_markdown_preserves_table_with_heading() -> None:
     content = """# Priority and Illustrative SLA Policy
-These are fictional assessment values.
+These are fictional demo values.
 | Priority | Meaning |
 | P1 Critical | Major outage |
 """

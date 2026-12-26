@@ -1,4 +1,4 @@
-"""Scenario routing checks aligned with docs/C2_ASSISTANT_DEMO.md."""
+"""Scenario routing checks aligned with docs/ASSISTANT_DEMO.md."""
 
 from apps.assistant.agent.intent import AgentRoute, classify_intent
 

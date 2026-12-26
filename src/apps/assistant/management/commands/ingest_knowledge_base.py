@@ -10,7 +10,7 @@ from apps.assistant.rag.store import ingest_knowledge_base
 
 
 class Command(BaseCommand):
-    """Chunk, embed, and index the assessment knowledge pack."""
+    """Chunk, embed, and index the support knowledge pack."""
 
     help = "Ingest data/support_assistant_rag_knowledge_base into Chroma."
 

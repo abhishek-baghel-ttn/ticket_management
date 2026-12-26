@@ -1,4 +1,4 @@
-"""Settings path resolution for C2 data directories."""
+"""Settings path resolution for assistant data directories."""
 
 from pathlib import Path
 

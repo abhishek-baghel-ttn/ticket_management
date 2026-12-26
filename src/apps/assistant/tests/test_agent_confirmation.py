@@ -1,12 +1,10 @@
-"""Agent confirmation flow with mocked ticket tools."""
+"""Agent confirmation flow with mocked MCP and tool-calling LLM."""
 
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-pytest.importorskip("langgraph")
-
-from apps.assistant.llm import set_llm_client
+from apps.assistant.llm_tool_calling import LlmToolTurn, ToolCall
 from apps.assistant.services import chat_turn
 from apps.users.models import User
 
@@ -23,6 +21,8 @@ def agent_user(db: None) -> User:
 
 @pytest.fixture
 def mock_llm() -> MagicMock:
+    from apps.assistant.llm import set_llm_client
+
     client = MagicMock()
     client.generate.return_value = "Ticket created successfully."
     set_llm_client(client)
@@ -56,9 +56,24 @@ def test_create_ticket_sets_pending_confirmation(
     mock_tool: MagicMock,
     agent_user: User,
     mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
 ) -> None:
     mock_tool.return_value = {"ok": True, "data": {"results": []}}
+    mock_tool_calling_client.generate_turn.return_value = LlmToolTurn(
+        text="I'll create that ticket for you.",
+        tool_calls=[
+            ToolCall(
+                name="create_ticket",
+                args={
+                    "title": "Printer jam",
+                    "description": "Paper stuck",
+                    "priority": "medium",
+                },
+            )
+        ],
+    )
 
     result = chat_turn(
         agent_user,
@@ -74,18 +89,16 @@ def test_create_ticket_sets_pending_confirmation(
 
 
 @pytest.mark.django_db
-@patch("apps.assistant.agent.graph.run_ticket_tool")
 def test_confirm_pending_executes_tool(
-    mock_tool: MagicMock,
     agent_user: User,
     mock_llm: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
 ) -> None:
-    conversation = chat_turn(
-        agent_user,
-        message='Create a ticket titled "VPN down"',
-        access_token="fake-jwt",
-    ).conversation
+    from apps.assistant.services import conversation_create
+    from apps.assistant.tests.conftest import _FakeMcpSession
+
+    conversation = conversation_create(agent_user, title="Confirm test")
     conversation.pending_action = {
         "tool": "create_ticket",
         "arguments": {
@@ -97,10 +110,7 @@ def test_confirm_pending_executes_tool(
     }
     conversation.save(update_fields=["pending_action"])
 
-    mock_tool.return_value = {
-        "ok": True,
-        "data": {"id": 99, "title": "VPN down", "status": "open"},
-    }
+    mcp: _FakeMcpSession = fake_mcp_stdio  # type: ignore[assignment]
 
     result = chat_turn(
         agent_user,
@@ -113,7 +123,7 @@ def test_confirm_pending_executes_tool(
     conversation.refresh_from_db()
     assert conversation.pending_action is None
     assert result.requires_confirmation is False
-    mock_tool.assert_called()
+    assert any(call[0] == "create_ticket" for call in mcp.calls)
 
 
 @pytest.mark.django_db
@@ -122,9 +132,24 @@ def test_new_message_blocked_while_pending(
     mock_tool: MagicMock,
     agent_user: User,
     mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
 ) -> None:
     mock_tool.return_value = {"ok": True, "data": {"results": []}}
+    mock_tool_calling_client.generate_turn.return_value = LlmToolTurn(
+        text="Confirm create?",
+        tool_calls=[
+            ToolCall(
+                name="create_ticket",
+                args={
+                    "title": "Printer jam",
+                    "description": "",
+                    "priority": "medium",
+                },
+            )
+        ],
+    )
 
     first = chat_turn(
         agent_user,
@@ -150,6 +175,8 @@ def test_close_open_ticket_blocked_before_confirmation(
     mock_tool: MagicMock,
     agent_user: User,
     mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
 ) -> None:
     def side_effect(
@@ -163,6 +190,15 @@ def test_close_open_ticket_blocked_before_confirmation(
         return {"ok": True, "data": {}}
 
     mock_tool.side_effect = side_effect
+    mock_tool_calling_client.generate_turn.return_value = LlmToolTurn(
+        text="I'll check closing that ticket.",
+        tool_calls=[
+            ToolCall(
+                name="update_ticket_status",
+                args={"ticket_id": 14, "status": "closed"},
+            )
+        ],
+    )
 
     result = chat_turn(
         agent_user,
