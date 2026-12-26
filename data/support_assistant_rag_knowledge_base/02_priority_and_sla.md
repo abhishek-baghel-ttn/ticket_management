@@ -1,5 +1,5 @@
 # Priority and Illustrative SLA Policy
-These are fictional assessment values, not real company commitments.
+These are fictional demo values, not real company commitments.
 | Priority | Meaning | Initial response target |
 |---|---|---|
 | P1 Critical | Major outage or widespread impact | 30 minutes |

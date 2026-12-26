@@ -1,4 +1,15 @@
-# Review Fixes — 2026-12-24
+# Review Fixes
+
+## 2026-12-26 — MCP tool loop + ChatPage (Bugbot)
+
+| Finding | Fix |
+|--------|-----|
+| Chat in-flight / wrong-thread confirm | `requestConversationId` guard + sidebar `navigationDisabled` while sending |
+| RAG regen drops ticket tool JSON | `ticket_tools_ran`; grounded LLM only when no MCP ticket tools |
+| No search-then-write | Multi-round loop; reads before writes in same model turn |
+| `add_ticket_comment` 500 on missing id | Validation message in `write_prepare` |
+
+## 2026-12-24
 
 | Finding | Fix |
 |--------|-----|

@@ -1,5 +1,5 @@
 # Roles and Access Control
-Fictional assessment roles:
+Fictional demo roles:
 - Requester: creates tickets and views tickets they are permitted to access.
 - Support Agent: works on assigned or authorized queues.
 - Team Lead: assigns/reassigns tickets and escalates issues.

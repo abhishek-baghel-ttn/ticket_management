@@ -36,7 +36,7 @@ Added Tailwind build pipeline, static JS modules (api/auth/utils/app), reusable 
 ### Rejected (and why)
 - Backend ordering_fields addition — kept API unchanged per instructions
 
-## Session 2026-12-22 — C2 Phase 0 foundation
+## Session 2026-12-22 — Assistant phase 0 foundation
 
 ### Prompt (summary)
 Execute Phase 0: branch, RAG knowledge pack, `apps.assistant` shell, env settings, ADRs; include Gemini API key steps.
@@ -53,7 +53,7 @@ Django assistant app with JWT-protected status/conversation endpoints; Chroma pa
 ### Rejected (and why)
 —
 
-## Session 2026-12-22 — C2 Phase 1 RAG pipeline
+## Session 2026-12-22 — Assistant phase 1 RAG pipeline
 
 ### Prompt (summary)
 Proceed with Phase 1: ingest, Chroma, sentence-transformers retrieval, tests.
@@ -70,7 +70,7 @@ Heading-aware Markdown chunking, cosine similarity threshold for abstention.
 ### Rejected (and why)
 —
 
-## Session 2026-12-23 — C2 Phase 2 grounded chat API
+## Session 2026-12-23 — Assistant phase 2 grounded chat API
 
 ### Prompt (summary)
 Start Phase 2: Gemini + RAG chat endpoint with persistence and abstention.
@@ -87,7 +87,7 @@ Abstain without LLM when retrieval empty; injection-safe system prompt.
 ### Rejected (and why)
 —
 
-## Session 2026-12-24 — C2 Phase 3 MCP ticket tools
+## Session 2026-12-24 — Assistant phase 3 MCP ticket tools
 
 ### Prompt (summary)
 Start Phase 3: stdio MCP server with five ticket tools calling DRF via injected JWT.
@@ -104,7 +104,7 @@ ADR-022: `ASSISTANT_USER_JWT` env only; no `user_id` tool args; DRF errors propa
 ### Rejected (and why)
 —
 
-## Session 2026-12-24 — C2 Phase 4 conversation memory
+## Session 2026-12-24 — Assistant phase 4 conversation memory
 
 ### Prompt (summary)
 Move to next phase after MCP: multi-turn memory and summarization.
@@ -121,7 +121,7 @@ Removed whole-turn `transaction.atomic` on `chat_turn` (LLM outside transaction)
 ### Rejected (and why)
 —
 
-## Session 2026-12-24 — C2 Phase 5 LangGraph agent
+## Session 2026-12-24 — Assistant phase 5 LangGraph agent
 
 ### Prompt (summary)
 Start next phase: wire ticket tools into chat via LangGraph router, confirmations, SPA UX.
@@ -138,19 +138,36 @@ Chat with Authorization header uses agent path; force-authenticate-only tests ke
 ### Rejected (and why)
 —
 
-## Session 2026-12-24 — C2 Phase 7 hardening
+## Session 2026-12-24 — Assistant phase 7 hardening
 
 ### Prompt (summary)
 Move to next phase after manual testing and in-process ticket tool fix.
 
 ### AI response (summary)
-Added `docs/C2_ASSISTANT_DEMO.md`, scenario routing improvements, `pending_action` on conversation detail, pytest `assistant` marker, ADR-023, updated PROJECT_STATUS and ARCHITECTURE.
+Added `docs/ASSISTANT_DEMO.md`, scenario routing improvements, `pending_action` on conversation detail, pytest `assistant` marker, ADR-023, updated PROJECT_STATUS and ARCHITECTURE.
 
 ### Accepted
 Documented demo matrix; `make test-assistant`; reopen thread restores confirmation prompt.
 
 ### Changed
 Count/list open tickets and close-by-title intents.
+
+### Rejected (and why)
+—
+
+## Session 2026-12-25 — MCP stdio + Gemini tool loop
+
+### Prompt (summary)
+Integrate MCP server and let the assistant identify/invoke tools (stdio pattern).
+
+### AI response (summary)
+Replaced heuristic LangGraph path with `tool_loop`: spawn `python -m mcp_ticket_server` per turn via `mcp_stdio.McpToolSession`, `list_tools` schemas + `search_knowledge`, Gemini `bind_tools` loop, writes still via `prepare_write_action` + confirm executes `call_tool` on MCP.
+
+### Accepted
+MCP stdio default `ASSISTANT_USE_MCP_STDIO=true`; DB connection released before MCP HTTP callback; tests mock `_mcp_session_run`.
+
+### Changed
+`runner` → `run_tool_agent_turn`; README and assistant demo doc updated. Legacy `graph.py`/`intent.py` remain for unit tests only.
 
 ### Rejected (and why)
 —

@@ -1,6 +1,6 @@
-# C2 Support Assistant — Demo Guide
+# Support Assistant — Demo Guide
 
-Walkthrough for assessors and local QA. Stack: Django `:8002`, React chat `:5173`, RAG + LangGraph agent + in-process ticket tools.
+Walkthrough for local QA. Stack: Django `:8002`, React chat `:5173`, RAG + Gemini tool agent + stdio MCP ticket tools.
 
 ## Prerequisites
 
@@ -51,8 +51,8 @@ pytest -m slow               # RAG integration (needs sentence-transformers)
 
 ## Architecture notes
 
-- **Chat ticket tools** run **in-process** (same RBAC as API) to avoid Gunicorn HTTP self-deadlock.
-- **MCP** (`make mcp-smoke-test`) still uses HTTP + `ASSISTANT_USER_JWT` for stdio tools.
+- **Chat** spawns **stdio MCP** each turn; Gemini picks `search_knowledge` (RAG) or MCP ticket tools.
+- **MCP smoke** (`make mcp-smoke-test`) uses the same server with a manually set JWT.
 - **Writes** always require confirmation in the UI (`confirm_pending` / `cancel_pending`).
 
 ## Troubleshooting
@@ -63,3 +63,6 @@ pytest -m slow               # RAG integration (needs sentence-transformers)
 | “Not in knowledge base” on ticket asks | Rephrase using table above; ensure Bearer token (SPA login) |
 | Slow first RAG reply | Embedding model cold start |
 | MCP smoke fails | `ASSISTANT_USER_JWT` access token, API up |
+| Confirm fails / MCP timeout | Docker **Gunicorn needs `--workers 2+`** so MCP HTTP loopback is not deadlocked |
+| Gemini 404 on `gemini-2.5-flash` | New API keys: set `GEMINI_MODEL=gemini-3.5-flash-lite` in `.env` |
+| Gemini 400 `thought_signature` | Fixed in app: tool results as text, not native tool replay — restart `web` after pull |

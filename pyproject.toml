@@ -89,7 +89,7 @@ addopts = "-ra --strict-markers --tb=short"
 markers = [
     "integration: integration tests requiring database",
     "slow: slow-running tests",
-    "assistant: C2 support assistant (RAG, agent, MCP)",
+    "assistant: support assistant (RAG, agent, MCP)",
 ]
 
 [tool.coverage.run]

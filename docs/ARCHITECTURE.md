@@ -48,21 +48,20 @@ User 1──* Comment (created_by)
 - Filter by `status` and `priority`
 - CSV export of tickets where `created_by` = authenticated user
 
-### `apps.assistant` (C2)
+### `apps.assistant`
 
 - **RAG** — Chroma + MiniLM ingest (`ingest_knowledge_base`); retrieval in chat
 - **Chat API** — `POST /api/v1/assistant/chat/` with conversation memory and summarization
-- **LangGraph agent** — routes RAG vs ticket read vs confirmed writes (`agent/`)
-- **Ticket tools (in-process)** — `ticket_internal.py` calls selectors/services as the logged-in user (avoids HTTP loopback under Gunicorn)
+- **Tool agent** — Gemini function calling + MCP stdio per turn (`agent/tool_loop.py`)
 - **MCP** — `mcp_ticket_server/` stdio tools over HTTP + injected JWT (ADR-022)
 - **UI** — React + Vite at `:5173`; Django FAB links from dashboard
 
 ```
 Chat POST + Bearer JWT
-  → chat_turn → LangGraph
-       ├─ RAG: retrieve → Gemini (grounded)
-       ├─ read: ticket_internal / search / get
-       └─ write: prepare → pending_action → confirm → ticket_internal
+  → chat_turn → tool_loop (spawn MCP, list_tools)
+       ├─ search_knowledge → Chroma (in-process)
+       ├─ read: MCP call_tool → DRF
+       └─ write: prepare → pending_action → confirm → MCP call_tool
 ```
 
 ## Authentication (JWT)

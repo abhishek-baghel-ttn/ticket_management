@@ -79,9 +79,14 @@ make assistant-dev      # Vite dev server on :5173
 
 Design notes: [`docs/ASSISTANT_UI_DESIGN.md`](docs/ASSISTANT_UI_DESIGN.md)
 
-**Demo script & scenario matrix:** [`docs/C2_ASSISTANT_DEMO.md`](docs/C2_ASSISTANT_DEMO.md)
+**Demo script & scenario matrix:** [`docs/ASSISTANT_DEMO.md`](docs/ASSISTANT_DEMO.md)
 
-**Chat ticket actions** call Django services **in-process** (same RBAC as the API). `TICKET_API_BASE_URL` is for MCP smoke tests, not the React chat path.
+**Chat ticket actions** spawn the **stdio MCP server** per turn (`ASSISTANT_USER_JWT` from the
+user's Bearer token) and Gemini **selects tools** from MCP declarations plus in-process
+`search_knowledge` (RAG). `write_prepare` duplicate checks use HTTP DRF with the same JWT.
+Set `ASSISTANT_USE_MCP_STDIO=false` only for local debugging (falls back to in-process/HTTP).
+
+**Docker / Gunicorn:** MCP stdio calls the ticket API over HTTP on the same host. Use **at least 2 Gunicorn workers** (see `docker-compose.yml`) so one worker can serve loopback while another runs the chat request.
 
 **Tests:** `make test-assistant` (pytest marker `assistant`).
 

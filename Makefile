@@ -4,7 +4,7 @@ help:
 	@echo "Available commands:"
 	@echo "  make install      Install production dependencies"
 	@echo "  make install-dev  Install development dependencies"
-	@echo "  make install-ai   Install C2 AI/RAG dependencies"
+	@echo "  make install-ai   Install AI/RAG dependencies"
 	@echo "  make migrate      Run database migrations"
 	@echo "  make run          Start development server"
 	@echo "  make test         Run pytest"

@@ -1,5 +1,5 @@
 # Synthetic RAG Knowledge Pack
-This pack contains fictional Markdown documents for the C2 Support Assistant assessment.
+This pack contains fictional Markdown documents for the support assistant knowledge base.
 
 ## Recommended use
 1. Load Markdown documents.
@@ -13,4 +13,4 @@ This pack contains fictional Markdown documents for the C2 Support Assistant ass
 Use these static documents for RAG: policies, guides, FAQs and product descriptions.
 Keep live tickets, comments, users, assignments and current statuses in the application database. Retrieve those through authorized APIs/MCP tools, not by embedding the live database into the vector store.
 
-All policies, SLA values and product names are fictional assessment examples. Use synthetic data only. Do not send company/client/customer confidential data to public or free LLM services.
+All policies, SLA values and product names are fictional examples. Use synthetic data only. Do not send company/client/customer confidential data to public or free LLM services.

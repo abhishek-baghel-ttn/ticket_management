@@ -135,3 +135,20 @@ Minor lint fix on assistant tests conftest.
 
 ### Rejected (and why)
 N/A
+
+## Session 2026-12-26 — MCP + Gemini 3.5 tool loop (Bugbot)
+
+### Prompt (summary)
+Code review with same approach (Bugbot + checklist) after thought_signature fix.
+
+### AI response (summary)
+Bugbot: 3 Critical, 1 Medium (validated). Lint pass; assistant 35 pass; full test 1 RAG integration fail. Logged in code-review-notes; no code fixes (review-only).
+
+### Accepted
+Findings table and commit-block until Critical items fixed or waived.
+
+### Changed
+—
+
+### Rejected (and why)
+—

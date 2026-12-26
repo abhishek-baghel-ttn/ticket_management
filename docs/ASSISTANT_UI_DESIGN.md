@@ -8,7 +8,7 @@
 
 1. Chat with the assistant using the same JWT auth as the ticket app.
 2. **Messaging-style** UI — light canvas, soft bubbles, **bright** action buttons (distinct from the ticket dashboard).
-3. Show **sources** when `grounded_in_knowledge_base` is true (assessment transparency).
+3. Show **sources** when `grounded_in_knowledge_base` is true (transparency for KB-backed answers).
 4. Support **conversation_id** continuity (multi-turn in one thread).
 5. Run as **React + Vite** on `:5173`; ticket pages stay Django + Alpine.
 
@@ -133,7 +133,7 @@ Two-column **chat workspace**: white conversation sidebar + warm **chat canvas**
 - Full viewport `chat-canvas` (light) with centered **white card** (rounded-2xl, shadow-lg).
 - Small TM + “Support Assistant” wordmark at top of card.
 - Inputs: white, rounded-xl, light gray border, focus ring `chat-accent`.
-- No dark mode in v1 (keeps assessment demo simple).
+- No dark mode in v1 (keeps the demo simple).
 
 ### Typography
 

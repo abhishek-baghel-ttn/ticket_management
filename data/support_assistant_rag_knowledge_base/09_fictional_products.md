@@ -1,5 +1,5 @@
 # Fictional Product Catalogue
-All names and features are invented for assessment.
+All names and features are invented for demo purposes.
 - TaskFlow Basic: ticket creation, comments and basic search.
 - TaskFlow Team: team queues, assignment, priority management and project reporting.
 - TaskFlow Enterprise: configurable workflows, advanced access controls and audit reporting.
