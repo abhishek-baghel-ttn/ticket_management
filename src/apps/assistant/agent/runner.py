@@ -1,7 +1,7 @@
 """Orchestrate one agent chat turn and persist messages."""
 
-from apps.assistant.agent.graph import get_agent_graph
-from apps.assistant.agent.state import AgentRunContext, AgentState
+from apps.assistant.agent.state import AgentRunContext
+from apps.assistant.agent.tool_loop import run_tool_agent_turn
 from apps.assistant.chat_types import ChatTurnResult, SourceCitation
 from apps.assistant.exceptions import (
     KnowledgeBaseNotIndexedError,
@@ -78,13 +78,12 @@ def run_agent_turn(
         llm_client=client,
         access_token=access_token,
     )
-    initial: AgentState = {
-        "context": ctx,
-        "user_message": trimmed,
-        "confirm_pending": confirm_pending,
-        "cancel_pending": cancel_pending,
-    }
-    final = get_agent_graph().invoke(initial)
+    final = run_tool_agent_turn(
+        ctx,
+        user_message=trimmed,
+        confirm_pending=confirm_pending,
+        cancel_pending=cancel_pending,
+    )
 
     assistant_text = final.get("assistant_text", "I could not produce a reply.")
     sources: list[SourceCitation] = final.get("sources", [])

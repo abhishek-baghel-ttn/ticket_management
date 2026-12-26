@@ -197,7 +197,7 @@ LOGGING = {
 }
 
 
-# --- C2 AI assistant (Phase 0+; AI packages installed via requirements-ai.txt) ---
+# --- AI assistant (install optional packages via requirements-ai.txt) ---
 PROJECT_ROOT = BASE_DIR.parent
 
 
@@ -223,7 +223,7 @@ RAG_KNOWLEDGE_BASE_PATH = _resolve_data_path(
     "data/support_assistant_rag_knowledge_base",
 )
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 CHROMA_PATH = _resolve_data_path("CHROMA_PATH", "data/chroma")
 EMBEDDING_MODEL = os.environ.get(
     "EMBEDDING_MODEL",
@@ -237,6 +237,12 @@ RAG_CHUNK_MAX_CHARS = int(os.environ.get("RAG_CHUNK_MAX_CHARS", "1200"))
 RAG_TOP_K = int(os.environ.get("RAG_TOP_K", "4"))
 RAG_MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.25"))
 ASSISTANT_APP_URL = os.environ.get("ASSISTANT_APP_URL", "http://localhost:5173/chat")
+ASSISTANT_USE_MCP_STDIO = os.environ.get("ASSISTANT_USE_MCP_STDIO", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+ASSISTANT_MAX_TOOL_CALLS = int(os.environ.get("ASSISTANT_MAX_TOOL_CALLS", "6"))
 TICKET_API_BASE_URL = os.environ.get(
     "TICKET_API_BASE_URL",
     "http://localhost:8002/api/v1",

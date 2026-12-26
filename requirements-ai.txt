@@ -1,7 +1,8 @@
-# C2 AI assistant (install: pip install -r requirements-ai.txt)
+# AI assistant (install: pip install -r requirements-ai.txt)
 # chromadb 0.5.x is incompatible with posthog 6+ telemetry API — pin posthog <6.
 langchain>=0.3.21,<0.4
 langchain-google-genai>=2.0.11,<3
+google-genai>=1.30.0,<3
 langgraph>=0.2.60,<0.3
 chromadb>=0.5.23,<0.6
 posthog>=2.4.0,<6.0.0

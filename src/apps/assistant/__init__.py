@@ -1,1 +1,1 @@
-"""AI support assistant — RAG, agent, and conversation memory (C2)."""
+"""AI support assistant — RAG, agent, and conversation memory."""

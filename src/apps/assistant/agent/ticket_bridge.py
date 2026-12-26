@@ -28,10 +28,11 @@ def run_ticket_tool(
     """
     Invoke a ticket tool and return MCP-shaped {ok, data|error}.
 
-    When acting_user is set (chat agent inside Django), call services in-process
-    to avoid HTTP loopback deadlocks under Gunicorn.
+    When acting_user is set and MCP stdio is disabled, call services in-process
+    (used in unit tests). Production chat uses MCP stdio or HTTP with the user JWT.
     """
-    if acting_user is not None:
+    use_stdio = bool(getattr(settings, "ASSISTANT_USE_MCP_STDIO", True))
+    if acting_user is not None and not use_stdio:
         from apps.assistant.agent.ticket_internal import run_ticket_tool_internal
 
         return run_ticket_tool_internal(acting_user, tool, arguments)

@@ -42,11 +42,29 @@ def _tool_result(data: Any) -> dict[str, Any]:
 
 
 def _tool_error(exc: Exception) -> dict[str, Any]:
+    import httpx
+
     if isinstance(exc, TicketToolError):
         payload: dict[str, Any] = {"ok": False, "error": str(exc)}
         if exc.status_code is not None:
             payload["status_code"] = exc.status_code
         return payload
+    if isinstance(exc, httpx.TimeoutException):
+        logger.exception("MCP ticket tool HTTP timeout")
+        return {
+            "ok": False,
+            "error": (
+                "The ticket service did not respond in time. "
+                "If you run Gunicorn with one worker, use at least two workers "
+                "so MCP loopback HTTP can be handled."
+            ),
+        }
+    if isinstance(exc, httpx.HTTPError):
+        logger.exception("MCP ticket tool HTTP failure")
+        return {
+            "ok": False,
+            "error": "Could not reach the ticket API from the MCP server.",
+        }
     logger.exception("Unexpected MCP ticket tool failure")
     return {"ok": False, "error": "The ticket operation could not be completed."}
 

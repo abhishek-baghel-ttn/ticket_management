@@ -49,4 +49,4 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.development
 
 EXPOSE 8002
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8002", "--chdir", "src"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8002", "--chdir", "src", "--workers", "2", "--timeout", "120"]

@@ -133,7 +133,15 @@ def prepare_write_action(
         return pending, summary
 
     if tool == "add_ticket_comment":
-        ticket_id = int(arguments["ticket_id"])
+        if "ticket_id" not in arguments:
+            return None, "Which ticket should get this comment? Use ticket #id."
+        try:
+            ticket_id = int(arguments["ticket_id"])
+        except (TypeError, ValueError):
+            return (
+                None,
+                "Which ticket should get this comment? Use a numeric ticket #id.",
+            )
         body = str(arguments.get("message", "")).strip()
         if not body:
             return None, "What should the comment say?"
