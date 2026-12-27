@@ -2,6 +2,11 @@
 
 from typing import Any
 
+from apps.assistant.agent.field_normalize import (
+    normalize_ticket_priority,
+    normalize_ticket_status,
+    priority_display_label,
+)
 from apps.assistant.agent.ticket_bridge import run_ticket_tool
 from apps.assistant.pending_action import PendingAction
 from apps.tickets.services import VALID_TRANSITIONS
@@ -107,7 +112,7 @@ def prepare_write_action(
                 None,
                 "Please provide a clearer ticket title (at least 3 characters).",
             )
-        priority = str(arguments.get("priority", "medium"))
+        priority = normalize_ticket_priority(str(arguments.get("priority", "medium")))
         description = str(arguments.get("description", ""))
         duplicate_note = ""
         search = run_ticket_tool(
@@ -120,7 +125,10 @@ def prepare_write_action(
             data = search.get("data", {})
             if isinstance(data, dict):
                 duplicate_note = _format_duplicate_hint(data)
-        summary = f'Create ticket "{title}" with {priority} priority?{duplicate_note}'
+        priority_label = priority_display_label(priority)
+        summary = (
+            f'Create ticket "{title}" with {priority_label} priority?{duplicate_note}'
+        )
         pending = PendingAction(
             tool="create_ticket",
             arguments={
@@ -154,7 +162,7 @@ def prepare_write_action(
         return pending, summary
 
     if tool == "update_ticket_status":
-        target_status = str(arguments.get("status", ""))
+        target_status = normalize_ticket_status(str(arguments.get("status", "")))
         ticket_id: int | None = None
         if "ticket_id" in arguments:
             ticket_id = int(arguments["ticket_id"])

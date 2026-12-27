@@ -78,11 +78,20 @@ def _simplify_property(prop: dict[str, Any]) -> dict[str, Any]:
 
 
 def coerce_tool_args(args: dict[str, Any]) -> dict[str, Any]:
-    """Normalize model-emitted tool args (float ticket ids, etc.)."""
+    """Normalize model-emitted tool args (float ticket ids, priority casing, etc.)."""
+    from apps.assistant.agent.field_normalize import (
+        normalize_ticket_priority,
+        normalize_ticket_status,
+    )
+
     prepared: dict[str, Any] = {}
     for key, value in args.items():
         if key in _ID_FIELDS and isinstance(value, float) and value.is_integer():
             prepared[key] = int(value)
+        elif key == "priority" and isinstance(value, str):
+            prepared[key] = normalize_ticket_priority(value)
+        elif key == "status" and isinstance(value, str):
+            prepared[key] = normalize_ticket_status(value)
         else:
             prepared[key] = value
     return prepared
