@@ -3,17 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { login } from "../api/client";
 import { storeTokens } from "../auth/token";
 
-const DEV_SEED_EMAIL = "requestor@example.com";
-const DEV_SEED_PASSWORD = "changeme123";
-
 export function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState(
-    import.meta.env.DEV ? DEV_SEED_EMAIL : "",
-  );
-  const [password, setPassword] = useState(
-    import.meta.env.DEV ? DEV_SEED_PASSWORD : "",
-  );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -96,12 +89,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        {import.meta.env.DEV && (
-          <p className="mt-6 text-center text-xs text-chat-meta">
-            Dev: {DEV_SEED_EMAIL} / {DEV_SEED_PASSWORD}
-          </p>
-        )}
-        <p className="mt-2 text-center text-sm">
+        <p className="mt-6 text-center text-sm">
           <Link
             to="/"
             className="text-chat-accent hover:underline"

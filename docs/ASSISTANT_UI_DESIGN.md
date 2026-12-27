@@ -157,7 +157,7 @@ Two-column **chat workspace**: white conversation sidebar + warm **chat canvas**
 - Email + password — rounded-xl inputs, bright green **Sign in** button.
 - `POST VITE_API_URL/auth/token/` → store `access` + `refresh` in `sessionStorage` (keys aligned with `auth.js`: document in README).
 - On success → navigate to `/chat`.
-- Demo hint: `requestor@example.com` / `changeme123` (dev only, subtle footnote).
+- Do not display seed credentials on the login screen.
 
 ### 2. Chat (`/chat`) — protected route
 
