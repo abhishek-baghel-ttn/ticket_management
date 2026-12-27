@@ -9,7 +9,7 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 ## Current Architecture
 
 - **Settings**: Split into `base`, `development`, `production`, `test`
-- **Apps**: `core` (shared base model), `users`, `tickets`
+- **Apps**: `core` (shared base model), `users`, `tickets`, `assistant` (RAG + agent chat)
 - **Auth**: JWT via SimpleJWT; seeded users; login required; no registration UI
 - **Roles**: `requestor`, `agent`, `admin` — permission checks in `permissions.py`, ticket queries in `tickets/selectors.py`
 - **API**: DRF with pagination, filtering, OpenAPI schema
@@ -76,7 +76,19 @@ Support ticket management system built with Django 5.2, DRF, JWT (SimpleJWT), My
 - [x] Exception handler tests
 - [x] Frontend URL smoke tests
 
+### AI Support Assistant ✅
+
+- [x] Phase 0 — `apps.assistant` models, KB pack, ADRs
+- [x] Phase 1 — Chroma ingest + retrieval
+- [x] Phase 2 — Grounded Gemini chat API
+- [x] Phase 3 — MCP stdio ticket tools (JWT-injected HTTP)
+- [x] Phase 4 — Conversation memory + summarization
+- [x] Phase 5 — LangGraph router, confirmations, lifecycle checks
+- [x] Phase 6 — React chat UI + confirmation bar
+- [x] Phase 7 — Demo guide, scenario tests, `assistant` pytest marker, docs/ADR-023
+
 ## Next Tasks
 
-1. Optional: add E2E browser tests for Alpine.js flows
-2. Optional: raise test coverage threshold in CI
+1. Optional: E2E browser tests (Playwright) for chat UI
+2. Optional: LLM-based intent router behind heuristic fallback
+3. Optional: CI job running `make test-assistant` on PRs

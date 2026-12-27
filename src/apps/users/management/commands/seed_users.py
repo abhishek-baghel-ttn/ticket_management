@@ -12,7 +12,7 @@ from apps.users.seed_data import DEFAULT_SEED_PASSWORD, SEED_USERS
 class Command(BaseCommand):
     """Load seeded users via fixture or idempotent create/update."""
 
-    help = "Seed requestor, agent, and admin users for local development."
+    help = "Seed development users (requestors, agent, admin) for local demos."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(

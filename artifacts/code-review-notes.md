@@ -1,104 +1,128 @@
 # Code Review Notes
 
-## Review Summary — 2026-07-17
+## Review Summary — 2026-12-24 (Phase 5–7 + UX polish)
 
-### Scope
-M4 frontend integration: Tailwind CSS pipeline, Django templates, Alpine.js client modules, TemplateViews/URLs, WhiteNoise static serving, Docker CSS build, and documentation updates.
+**Scope:** LangGraph agent, in-process ticket tools, frontend chat UX, auth name, docs, tests (uncommitted since Phase 4 commits).
 
-### Observations
-- Layered architecture respected: TemplateViews are thin; business logic stays in DRF services/API.
-- `TicketDetailView` loads agent list for assign dropdown UI only — acceptable template context, not domain logic.
-- JWT auth flow matches `artifacts/api-contract.md` (email login, Bearer token on API calls).
-- WhiteNoise + `STATIC_URL = "/static/"` correctly fixes Gunicorn/Docker static 404s.
-- Multi-stage Dockerfile builds CSS; compose rebuilds on start for volume mounts.
-- `make lint` clean; 57 tests pass (no new frontend tests — noted as optional follow-up).
-- No secrets in diff.
+### Checklist
 
-### Changes Made After Review
-- Updated `docs/PROJECT_STATUS.md` next task: Docker CSS build marked complete.
-
-### Suggestions Rejected (and why)
-- **Nice to have**: Frontend URL smoke tests — deferred; not blocking M4 merge.
-- **Nice to have**: `/me` API for role detection — out of scope; seed email map documented as UI-only workaround.
-
-### Commit Plan (approved)
-1. `feat: add Tailwind CSS build pipeline`
-2. `feat: add Alpine.js client modules and template pages`
-3. `fix: serve static assets with WhiteNoise for gunicorn and Docker`
-4. `config: build frontend CSS in Docker image and on container start`
-5. `docs: update M4 frontend status and setup instructions`
-
-### Commits Created
-| Hash | Message |
-|------|---------|
-| 553845a | feat: add Tailwind CSS build pipeline |
-| 9879313 | feat: add Alpine.js client modules and template pages |
-| 49566bd | fix: serve static assets with WhiteNoise for gunicorn and Docker |
-| db6c912 | config: build frontend CSS in Docker image and on container start |
-| f7c3ae9 | docs: update README with frontend build and Docker URLs |
-
-## Review Summary — 2026-07-21
-
-### Scope
-M5 testing completion: serializer unit tests, extended service/selector/API/permission tests, exception handler tests, frontend URL smoke tests, and documentation updates.
+| Item | Status |
+|------|--------|
+| Layering | Pass — views thin; agent/tools/services separated |
+| Auth | Pass — JWT; ticket ops as `request.user` in-process |
+| Confirmations / lifecycle | Pass — pending_action; VALID_TRANSITIONS pre-check |
+| Tests | `make test-assistant` 35 passed; full suite 139+ (RAG integration env-dependent) |
+| Lint | Pass |
+| Secrets | Pass |
 
 ### Observations
-- 46 new tests added (103 total); all pass with `make lint` clean.
-- Serializer tests validate constraints without duplicating API integration coverage.
-- Service tests cover remaining CRUD/archive/assign flows and terminal state machine edges.
-- Frontend smoke tests verify template routes render without testing Alpine.js E2E.
-- No business logic changes; test-only diff.
-- No secrets in diff.
 
-### Changes Made After Review
-None required.
+**Strengths**
 
-### Suggestions Rejected (and why)
-- **Nice to have**: Alpine.js browser E2E tests — deferred; smoke tests sufficient for M5.
+- In-process `ticket_internal` avoids Gunicorn self-call deadlock (ADR-023).
+- Create-ticket description parsing strips command boilerplate.
+- URL `/chat/:id` restores threads on reload.
+- Collapsible sources, welcome UX, user avatar initial.
 
-### Commit Plan (approved)
-1. `test: add ticket and comment serializer unit tests`
-2. `test: extend service and selector unit tests`
-3. `test: extend API integration and permission tests`
-4. `test: add exception handler and frontend view smoke tests`
-5. `docs: update M5 testing status and test artifacts`
+**Suggestion (defer)**
 
-### Commits Created
+- Follow-up questions like “which can be closed?” after a ticket list may still route to **RAG** (heuristic, no dialog memory). Improve with multi-turn tool context or LLM router later.
+- `0004_alter_message_options` mirrors existing `Message.Meta.ordering` — harmless alignment migration.
+
+### Changes made after review
+
+| # | Fix |
+|---|-----|
+| 1 | `conftest.py` trailing newline (lint) |
+
+### Commit plan
+
+1. `feat(assistant): LangGraph agent, confirmations, in-process ticket tools`
+2. `test(assistant): agent routing, confirmation, and scenario coverage`
+3. `feat(users): return display name on token login; seed Abhishek`
+4. `feat(frontend): chat persistence, welcome, sources, confirmations`
+5. `docs: assistant demo, architecture, ADR-023, project status`
+6. `chore: review and implementation prompt artifacts`
+
+### Commits created
+
 | Hash | Message |
 |------|---------|
-| ad1c16b | test: add ticket and comment serializer unit tests |
-| 5cd4a9d | test: extend service and selector unit tests |
-| 7b55bf2 | test: extend API integration and permission tests |
-| 6b32fd7 | test: add exception handler and frontend view smoke tests |
-| fb95618 | docs: update M5 testing status and test artifacts |
+| `d71aeb4` | feat(assistant): LangGraph agent, confirmations, in-process ticket tools |
+| `6cd3b9d` | test(assistant): agent, confirmation, and scenario coverage |
+| `b75a308` | feat(users): display name on login; seed Abhishek |
+| `dda659c` | feat(frontend): chat UX and conversation persistence |
+| `2216333` | docs: assistant demo guide and Phase 7 architecture |
+| `b53ab7f` | chore: review and implementation artifacts |
 
-## Review Summary — 2026-07-21 (CSV export bugs)
+### Prior review — 2026-12-24 (Phase 5 pre-test)
 
-### Scope
-`bugs` branch: fix empty CSV export for agents/admins, format CSV headers and status/priority values in sentence case.
+See git commits `ef968f7` … `b3b2a40` for Phase 3–4.
 
-### Observations
-- Root cause of empty export: `tickets_for_export` filtered by `created_by` while agents/admins see all dashboard tickets.
-- Fix correctly delegates export scoping to `tickets_visible_to_user` in selectors layer.
-- Sentence-case formatting (`_to_sentence_case`, `CSV_EXPORT_HEADERS`) is presentation logic in the export view action — acceptable for a small CSV renderer.
-- 2 new API export tests plus updated selector test; 105 tests pass, lint clean.
-- Stale docs in `api-contract.md`, `DECISIONS.md` ADR-013, and `ARCHITECTURE.md` updated to match new behavior.
-- No secrets, no new dependencies.
+---
 
-### Changes Made After Review
-- Updated `artifacts/api-contract.md`, `docs/DECISIONS.md` (ADR-013), and `docs/ARCHITECTURE.md` to reflect export visibility and sentence-case columns.
+## Review Summary — 2026-12-26 (MCP stdio + google-genai tool loop)
 
-### Suggestions Rejected (and why)
-- **Nice to have**: Extract `_to_sentence_case` to a shared util — deferred; single-use helper is fine in views for now.
+**Scope:** Uncommitted work on `feature/c2-ai-assistant`: MCP stdio agent (`tool_loop`, `mcp_stdio`, `llm_tool_calling`), Docker/worker fixes, Gemini 3.5 `thought_signature` mitigation, chat date separators, docs.
 
-### Commit Plan (approved)
-1. `fix: align CSV export with dashboard ticket visibility`
-2. `fix: format CSV export headers and values in sentence case`
-3. `docs: update CSV export contract and architecture notes`
+**Method:** Bugbot branch diff + project checklist + `make lint` + `make test` / `make test-assistant`.
 
-### Commits Created
-| Hash | Message |
-|------|---------|
-| 58e6a98 | fix: align CSV export with dashboard ticket visibility |
-| febbcdf | fix: format CSV export headers and values in sentence case |
-| a445ae8 | docs: update CSV export contract and architecture notes |
+### Checklist
+
+| Item | Status |
+|------|--------|
+| Layering | Pass — chat view thin; tool loop / MCP / write_prepare separated |
+| Auth | Pass — MCP uses user Bearer JWT; DRF enforces ticket access |
+| Confirmations | Pass pattern — **but** write path can queue wrong `ticket_id` without prior read (see Critical) |
+| Secrets | Pass — `.env.example` only |
+| Lint | Pass (`make lint`) |
+| Tests | `make test-assistant` 35 passed; **full `make test` 146 passed / 1 failed** — `test_rag_integration` cannot download `all-MiniLM-L6-v2` from Hugging Face (proxy `403 Forbidden` in agent env); not a regression in app code |
+
+### Bugbot findings (validated)
+
+| Severity | Location | Finding | Verdict |
+|----------|----------|---------|---------|
+| Critical | `ChatPage.tsx:~172` | Race: in-flight chat/confirm applies to whichever thread is active when the response returns; confirm uses latest `activeConversationId`. | **Agree** — capture `conversationId` at send time; ignore or stash response if thread changed. |
+| Critical | `tool_loop.py:~349` | If `search_knowledge` ran with chunks, reply uses grounded RAG-only path and **drops** `summary_turn` (ticket JSON). | **Agree** — use summary when any MCP ticket tool ran, or merge tool JSON into grounded prompt. |
+| Critical | `tool_loop.py:~264` | Single tool round + early write return prevents search-then-write; `update_ticket_status` MCP has no `title_search`. | **Agree** — trade-off for Gemini 3.5; needs multi-round loop **without** replaying functionCall parts, or title resolution on write schema. |
+| Suggestion | `write_prepare.py:136` | `add_ticket_comment` missing `ticket_id` → uncaught `KeyError`/500. | **Agree** — mirror `update_ticket_status` guard. |
+
+### Additional observations
+
+**Strengths**
+
+- `GoogleGenaiToolCallingClient` + text-only history is the right fix for `thought_signature` on `gemini-3.5-flash-lite`.
+- `release_db_connections_before_mcp()` outside `asyncio.run` avoids `SynchronousOnlyOperation`.
+- Gunicorn `--workers 2` addresses MCP HTTP loopback deadlock.
+- Confirmation tests mock `_mcp_session_run`; assistant suite stays fast and stable.
+
+**Suggestion**
+
+- Track whether MCP ticket tools ran in `_LoopScratch` (not only RAG flags) before choosing grounded vs summary reply.
+- Pass `sending` into `ConversationSidebar` to disable thread switch / new chat during requests (defense in depth with conversation-id guard).
+- Do not commit `.compare_repos/` (reference clones).
+
+**Nice to have**
+
+- Document single-round tool limit and scenario 10 workaround in `docs/ASSISTANT_DEMO.md` until multi-round is restored safely.
+
+### Changes made after review
+
+| # | Fix |
+|---|-----|
+| 1 | `ChatPage.tsx` — `requestConversationId` + ref guard; sidebar disabled while `sending` |
+| 2 | `tool_loop.py` — `ticket_tools_ran`, multi-round text-only loop, read-before-write in mixed turns |
+| 3 | `write_prepare.py` — safe `add_ticket_comment` ticket id |
+| 4 | `test_tool_loop.py` — regression tests; shared fixtures in `conftest.py` |
+
+### Commit plan (blocked)
+
+Previously blocked; **Critical items addressed**. Suggested groups:
+
+1. `feat(assistant): MCP stdio tool agent and google-genai tool calling`
+2. `fix(assistant): tool-loop reply path and write guards`
+3. `fix(frontend): guard in-flight chat against conversation switch`
+4. `feat(frontend): chat date separators`
+5. `config: docker workers, Gemini 3.5 default, requirements-ai`
+6. `docs: assistant demo troubleshooting`
+7. `test: assistant MCP mocks and confirmation`

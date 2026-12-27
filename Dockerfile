@@ -35,8 +35,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt
+COPY requirements.txt requirements-dev.txt requirements-ai.txt ./
+RUN pip install -r requirements-dev.txt && pip install -r requirements-ai.txt
 
 COPY . .
 
@@ -44,9 +44,9 @@ COPY . .
 COPY --from=frontend /app/node_modules ./node_modules
 COPY --from=frontend /app/src/static/css/main.css ./src/static/css/main.css
 
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app:/app/src
 ENV DJANGO_SETTINGS_MODULE=config.settings.development
 
 EXPOSE 8002
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8002", "--chdir", "src"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8002", "--chdir", "src", "--workers", "2", "--timeout", "120"]

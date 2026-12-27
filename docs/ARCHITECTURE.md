@@ -48,6 +48,22 @@ User 1──* Comment (created_by)
 - Filter by `status` and `priority`
 - CSV export of tickets where `created_by` = authenticated user
 
+### `apps.assistant`
+
+- **RAG** — Chroma + MiniLM ingest (`ingest_knowledge_base`); retrieval in chat
+- **Chat API** — `POST /api/v1/assistant/chat/` with conversation memory and summarization
+- **Tool agent** — Gemini function calling + MCP stdio per turn (`agent/tool_loop.py`)
+- **MCP** — `mcp_ticket_server/` stdio tools over HTTP + injected JWT (ADR-022)
+- **UI** — React + Vite at `:5173`; Django FAB links from dashboard
+
+```
+Chat POST + Bearer JWT
+  → chat_turn → tool_loop (spawn MCP, list_tools)
+       ├─ search_knowledge → Chroma (in-process)
+       ├─ read: MCP call_tool → DRF
+       └─ write: prepare → pending_action → confirm → MCP call_tool
+```
+
 ## Authentication (JWT)
 
 Users are seeded in the database. The application requires login before any ticket or comment action.

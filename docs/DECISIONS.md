@@ -113,3 +113,28 @@
 **Decision**: User `role` is one of `requestor`, `agent`, or `admin`. Permission helpers in `apps/users/permissions.py` define access rules. Requestors are scoped to own tickets; agents act on assigned tickets; admins have full operational access.
 
 **Why**: Requestors and agents serve different purposes in a support workflow. Storing roles on the user model and centralizing checks prepares M3 API enforcement without Django Groups complexity.
+
+
+## ADR-020: Support Assistant on Django + Isolated Chat Frontend
+
+**Decision**: Extend the existing Django/DRF ticket system with `apps.assistant` for AI capabilities. Use React + Vite only for the chatbot UI; ticket CRUD remains on Django templates + Alpine.
+
+**Why**: Preserves JWT, RBAC, and layered architecture already built for M1–M5. Avoids rewriting the backend to FastAPI.
+
+## ADR-021: Gemini Flash + Local MiniLM Embeddings + Chroma
+
+**Decision**: Use Google Gemini Flash for chat/routing/summarization. Use local `sentence-transformers/all-MiniLM-L6-v2` for RAG embeddings. Persist vectors in on-disk Chroma under `data/chroma/`.
+
+**Why**: Gemini Flash for LLM calls; local embeddings avoid re-ingest API cost. Chroma provides metadata + persistence for a small synthetic KB (citations, re-ingest workflow).
+
+## ADR-022: MCP Tools Call DRF with Injected User JWT
+
+**Decision**: Implement an MCP server (official Python SDK) whose ticket tools call existing `/api/v1/` endpoints via HTTP with a server-injected Bearer token — never a `user_id` argument from the LLM.
+
+**Why**: Authorization stays in Django (`permissions.py`, selectors). Mirrors real-world “AI acts as the logged-in user” patterns.
+
+## ADR-023: MCP Stdio for Chat Ticket Tools
+
+**Decision**: The React chat agent spawns `mcp_ticket_server` over stdio each turn; Gemini selects tools from `list_tools` and invokes them via `call_tool`. Run Gunicorn with at least two workers so MCP HTTP loopback to DRF does not deadlock. `ticket_internal` remains for tests when MCP stdio is disabled.
+
+**Why**: Clear MCP integration boundary while reusing DRF auth and ticket services unchanged.

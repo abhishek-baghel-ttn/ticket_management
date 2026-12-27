@@ -1,9 +1,10 @@
-.PHONY: help install install-dev migrate run test lint format docker-up docker-down build-css watch-css
+.PHONY: help install install-dev install-ai migrate run test test-assistant lint format docker-up docker-down build-css watch-css ingest-kb mcp-ticket-server
 
 help:
 	@echo "Available commands:"
 	@echo "  make install      Install production dependencies"
 	@echo "  make install-dev  Install development dependencies"
+	@echo "  make install-ai   Install AI/RAG dependencies"
 	@echo "  make migrate      Run database migrations"
 	@echo "  make run          Start development server"
 	@echo "  make test         Run pytest"
@@ -20,6 +21,26 @@ install:
 install-dev:
 	pip install -r requirements-dev.txt
 
+install-ai:
+	pip install -r requirements-ai.txt
+
+ingest-kb:
+	python manage.py ingest_knowledge_base --reset
+
+assistant-install:
+	cd frontend && npm install
+
+assistant-dev:
+	cd frontend && npm run dev
+
+mcp-ticket-server:
+	@test -n "$$ASSISTANT_USER_JWT" || (echo "Set ASSISTANT_USER_JWT to a valid access token" && exit 1)
+	python -m mcp_ticket_server
+
+mcp-smoke-test:
+	@test -n "$$ASSISTANT_USER_JWT" || (echo "Set ASSISTANT_USER_JWT to a valid access token" && exit 1)
+	python scripts/mcp_smoke_test.py
+
 migrate:
 	python manage.py migrate
 
@@ -29,8 +50,11 @@ run:
 test:
 	pytest
 
+test-assistant:
+	pytest -m "assistant and not slow"
+
 lint:
-	ruff check src conftest.py manage.py
+	ruff check src mcp_ticket_server conftest.py manage.py
 
 format:
 	black src conftest.py manage.py

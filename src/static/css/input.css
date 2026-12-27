@@ -44,4 +44,12 @@
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
+
+  .assistant-fab {
+    @apply fixed bottom-6 right-6 z-50 inline-flex max-w-[calc(100vw-3rem)] items-center gap-3 rounded-full bg-primary-600 py-3 pl-3 pr-5 text-sm font-semibold text-white shadow-lg ring-1 ring-primary-700/30 transition duration-200 hover:scale-[1.02] hover:bg-primary-700 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600;
+  }
+
+  .assistant-fab-icon {
+    @apply relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25;
+  }
 }

@@ -15,3 +15,15 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # Disable HTTPS-only settings in development
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+]

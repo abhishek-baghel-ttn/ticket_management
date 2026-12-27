@@ -83,12 +83,13 @@ ignore = [
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
-pythonpath = ["src"]
+pythonpath = [".", "src"]
 python_files = ["test_*.py", "*_test.py"]
 addopts = "-ra --strict-markers --tb=short"
 markers = [
     "integration: integration tests requiring database",
     "slow: slow-running tests",
+    "assistant: support assistant (RAG, agent, MCP)",
 ]
 
 [tool.coverage.run]

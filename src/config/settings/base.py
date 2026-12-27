@@ -31,6 +31,7 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    "corsheaders",
     "rest_framework",
     "rest_framework_simplejwt",
     "django_filters",
@@ -41,6 +42,7 @@ LOCAL_APPS = [
     "apps.core",
     "apps.users",
     "apps.tickets",
+    "apps.assistant",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -48,6 +50,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -69,6 +72,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.context_processors.assistant_app",
             ],
         },
     },
@@ -191,3 +195,61 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+
+# --- AI assistant (install optional packages via requirements-ai.txt) ---
+PROJECT_ROOT = BASE_DIR.parent
+
+
+def _resolve_data_path(env_name: str, default_relative: str) -> str:
+    """
+      Resolve data paths under PROJECT_ROOT.
+
+      Relative values in .env (e.g. data/chroma) must not depend on process CWD —
+    gunicorn uses --chdir src while manage.py runs from the repository root.
+    """
+    raw = os.environ.get(env_name)
+    if raw:
+        path = Path(raw)
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+    else:
+        path = PROJECT_ROOT / default_relative
+    return str(path.resolve())
+
+
+RAG_KNOWLEDGE_BASE_PATH = _resolve_data_path(
+    "RAG_KNOWLEDGE_BASE_PATH",
+    "data/support_assistant_rag_knowledge_base",
+)
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+CHROMA_PATH = _resolve_data_path("CHROMA_PATH", "data/chroma")
+EMBEDDING_MODEL = os.environ.get(
+    "EMBEDDING_MODEL",
+    "sentence-transformers/all-MiniLM-L6-v2",
+)
+MCP_TICKET_SERVER_MODULE = os.environ.get(
+    "MCP_TICKET_SERVER_MODULE",
+    "mcp_ticket_server.server",
+)
+RAG_CHUNK_MAX_CHARS = int(os.environ.get("RAG_CHUNK_MAX_CHARS", "1200"))
+RAG_TOP_K = int(os.environ.get("RAG_TOP_K", "4"))
+RAG_MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.25"))
+ASSISTANT_APP_URL = os.environ.get("ASSISTANT_APP_URL", "http://localhost:5173/chat")
+ASSISTANT_USE_MCP_STDIO = os.environ.get("ASSISTANT_USE_MCP_STDIO", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+ASSISTANT_MAX_TOOL_CALLS = int(os.environ.get("ASSISTANT_MAX_TOOL_CALLS", "6"))
+TICKET_API_BASE_URL = os.environ.get(
+    "TICKET_API_BASE_URL",
+    "http://localhost:8002/api/v1",
+)
+ASSISTANT_MEMORY_RECENT_MESSAGES = int(
+    os.environ.get("ASSISTANT_MEMORY_RECENT_MESSAGES", "8")
+)
+ASSISTANT_MEMORY_SUMMARIZE_AFTER_MESSAGES = int(
+    os.environ.get("ASSISTANT_MEMORY_SUMMARIZE_AFTER_MESSAGES", "10")
+)
