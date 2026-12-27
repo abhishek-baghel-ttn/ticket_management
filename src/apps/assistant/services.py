@@ -104,7 +104,7 @@ def chat_turn(
 
     When retrieval returns no chunks, respond with a fixed abstention (no LLM call).
     Multi-turn threads inject conversation memory into the grounded prompt (Phase 4).
-    With a Bearer access token, routes through the LangGraph agent (Phase 5).
+    With a Bearer access token, routes through the MCP tool agent.
     """
     if access_token:
         from apps.assistant.agent.runner import run_agent_turn

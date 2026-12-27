@@ -26,7 +26,13 @@ def test_ingest_and_retrieve_sla_policy(
     if not kb_path.is_dir():
         pytest.skip("Knowledge pack not present")
 
-    count = ingest_knowledge_base(reset=True, knowledge_base_path=kb_path)
+    try:
+        count = ingest_knowledge_base(reset=True, knowledge_base_path=kb_path)
+    except Exception as exc:  # noqa: BLE001 — offline CI / HF proxy
+        message = str(exc).lower()
+        if "huggingface" in message or "403" in message or "connection" in message:
+            pytest.skip(f"Embedding model unavailable: {exc}")
+        raise
     assert count > 0
 
     chunks = retrieve("What is your ticket resolution or SLA policy?")

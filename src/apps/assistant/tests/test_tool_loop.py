@@ -89,6 +89,34 @@ def test_read_tools_run_before_write_in_same_turn(
     assert result.pending_action["tool"] == "update_ticket_status"
 
 
+@pytest.mark.django_db
+def test_knowledge_search_retrieval_error_surfaces(
+    agent_user: User,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
+    indexed_chroma: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from apps.assistant.exceptions import RetrievalError
+    from apps.assistant.services import chat_turn
+
+    def boom(_query: str) -> list:
+        raise ValueError("embeddings unavailable")
+
+    monkeypatch.setattr("apps.assistant.agent.rag_path.retrieve", boom)
+    mock_tool_calling_client.generate_turn.return_value = LlmToolTurn(
+        text="",
+        tool_calls=[ToolCall(name="search_knowledge", args={"query": "SLA"})],
+    )
+
+    with pytest.raises(RetrievalError):
+        chat_turn(
+            agent_user,
+            message="What is the SLA?",
+            access_token="fake-jwt",
+        )
+
+
 def test_add_ticket_comment_requires_ticket_id() -> None:
     pending, prompt = prepare_write_action(
         "token",

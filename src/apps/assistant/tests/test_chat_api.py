@@ -1,4 +1,4 @@
-"""Tests for grounded chat API (Phase 2)."""
+"""HTTP tests for POST /assistant/chat (MCP tool agent + JWT)."""
 
 from unittest.mock import MagicMock
 
@@ -14,52 +14,10 @@ from apps.assistant.exceptions import (
     LlmConfigurationError,
     LlmGenerationError,
 )
-from apps.assistant.llm import set_llm_client
+from apps.assistant.llm_tool_calling import LlmToolTurn, ToolCall
+from apps.assistant.prompts import ABSTENTION_MESSAGE
 from apps.assistant.rag.retrieve import RetrievedChunk
 from apps.users.models import User
-
-
-@pytest.fixture
-def api_client() -> APIClient:
-    return APIClient()
-
-
-@pytest.fixture
-def requestor_user(db: None) -> User:
-    return User.objects.create_user(
-        email="requestor@example.com",
-        password="changeme123",
-        name="Emily Carter",
-        role=User.Role.REQUESTOR,
-    )
-
-
-@pytest.fixture
-def mock_llm() -> MagicMock:
-    client = MagicMock()
-    client.generate.return_value = (
-        "P1 Critical has a 30 minute initial response target "
-        "(source: 02_priority_and_sla.md)."
-    )
-    set_llm_client(client)
-    yield client
-    set_llm_client(None)
-
-
-@pytest.fixture
-def indexed_chroma(monkeypatch: pytest.MonkeyPatch) -> None:
-    class FakeCollection:
-        def count(self) -> int:
-            return 3
-
-    monkeypatch.setattr(
-        "apps.assistant.services.get_chroma_client",
-        lambda: object(),
-    )
-    monkeypatch.setattr(
-        "apps.assistant.services.get_collection",
-        lambda _client: FakeCollection(),
-    )
 
 
 @pytest.mark.django_db
@@ -74,15 +32,23 @@ def test_chat_requires_auth(api_client: APIClient) -> None:
 
 @pytest.mark.django_db
 def test_chat_abstains_without_retrieval(
-    api_client: APIClient,
-    requestor_user: User,
+    assistant_api_client: APIClient,
     mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("apps.assistant.services.retrieve", lambda _q: [])
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    monkeypatch.setattr("apps.assistant.agent.rag_path.retrieve", lambda _q: [])
+    mock_tool_calling_client.generate_turn.side_effect = [
+        LlmToolTurn(
+            text="",
+            tool_calls=[ToolCall(name="search_knowledge", args={"query": "Amazon"})],
+        ),
+        LlmToolTurn(text=ABSTENTION_MESSAGE),
+    ]
+
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "Martian refund policy at Amazon"},
         format="json",
@@ -99,9 +65,10 @@ def test_chat_abstains_without_retrieval(
 
 @pytest.mark.django_db
 def test_chat_grounded_with_mocked_retrieval_and_llm(
-    api_client: APIClient,
-    requestor_user: User,
+    assistant_api_client: APIClient,
     mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -112,9 +79,25 @@ def test_chat_grounded_with_mocked_retrieval_and_llm(
         document_type="policy",
         similarity=0.88,
     )
-    monkeypatch.setattr("apps.assistant.services.retrieve", lambda _q: [chunk])
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    monkeypatch.setattr(
+        "apps.assistant.agent.rag_path.retrieve",
+        lambda _q: [chunk],
+    )
+    mock_tool_calling_client.generate_turn.side_effect = [
+        LlmToolTurn(
+            text="",
+            tool_calls=[
+                ToolCall(name="search_knowledge", args={"query": "SLA policy"}),
+            ],
+        ),
+        LlmToolTurn(text="", tool_calls=[]),
+    ]
+    mock_llm.generate.return_value = (
+        "P1 Critical has a 30 minute initial response target "
+        "(source: 02_priority_and_sla.md)."
+    )
+
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "What is your ticket resolution SLA policy?"},
         format="json",
@@ -129,32 +112,48 @@ def test_chat_grounded_with_mocked_retrieval_and_llm(
 
 
 @pytest.mark.django_db
-def test_chat_llm_configuration_error_is_not_operational_detail(
-    api_client: APIClient,
-    requestor_user: User,
+def test_chat_ticket_read_via_mcp_tools(
+    assistant_api_client: APIClient,
+    mock_llm: MagicMock,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    chunk = RetrievedChunk(
-        text="P1 Critical | 30 minutes",
-        source="02_priority_and_sla.md",
-        section_title="SLA",
-        document_type="policy",
-        similarity=0.88,
-    )
-    monkeypatch.setattr("apps.assistant.services.retrieve", lambda _q: [chunk])
+    from apps.assistant.tests.conftest import _FakeMcpSession
 
-    def fail_config(_self, *, system: str, human: str) -> str:
-        raise LlmConfigurationError(
-            "Install AI dependencies: pip install -r requirements-ai.txt"
-        )
+    mock_tool_calling_client.generate_turn.side_effect = [
+        LlmToolTurn(
+            text="",
+            tool_calls=[
+                ToolCall(name="get_ticket_details", args={"ticket_id": 12}),
+            ],
+        ),
+        LlmToolTurn(text="Ticket #12 is open."),
+    ]
+    mcp: _FakeMcpSession = fake_mcp_stdio  # type: ignore[assignment]
 
-    monkeypatch.setattr(
-        "apps.assistant.services.get_llm_client",
-        lambda: type("C", (), {"generate": fail_config})(),
+    response = assistant_api_client.post(
+        reverse("assistant-chat"),
+        {"message": "Status of ticket #12"},
+        format="json",
     )
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    assert response.status_code == status.HTTP_200_OK
+    assert mcp.calls == [("get_ticket_details", {"ticket_id": 12})]
+    assert "open" in response.data["data"]["assistant_message"]["content"].lower()
+    mock_llm.generate.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_chat_llm_configuration_error_is_not_operational_detail(
+    assistant_api_client: APIClient,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
+    indexed_chroma: None,
+) -> None:
+    mock_tool_calling_client.generate_turn.side_effect = LlmConfigurationError(
+        "Install AI dependencies: pip install -r requirements-ai.txt"
+    )
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "What is the SLA?"},
         format="json",
@@ -168,29 +167,15 @@ def test_chat_llm_configuration_error_is_not_operational_detail(
 
 @pytest.mark.django_db
 def test_chat_llm_generation_error_hides_provider_message(
-    api_client: APIClient,
-    requestor_user: User,
+    assistant_api_client: APIClient,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    chunk = RetrievedChunk(
-        text="P1 Critical | 30 minutes",
-        source="02_priority_and_sla.md",
-        section_title="SLA",
-        document_type="policy",
-        similarity=0.88,
+    mock_tool_calling_client.generate_turn.side_effect = LlmGenerationError(
+        "Gemini request failed (bad-model): secret api detail"
     )
-    monkeypatch.setattr("apps.assistant.services.retrieve", lambda _q: [chunk])
-
-    def fail_generate(_self, *, system: str, human: str) -> str:
-        raise LlmGenerationError("Gemini request failed (bad-model): secret api detail")
-
-    monkeypatch.setattr(
-        "apps.assistant.services.get_llm_client",
-        lambda: type("C", (), {"generate": fail_generate})(),
-    )
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "What is the SLA?"},
         format="json",
@@ -204,8 +189,7 @@ def test_chat_llm_generation_error_hides_provider_message(
 
 @pytest.mark.django_db
 def test_chat_knowledge_base_not_indexed_returns_safe_message(
-    api_client: APIClient,
-    requestor_user: User,
+    assistant_api_client: APIClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class EmptyCollection:
@@ -213,15 +197,14 @@ def test_chat_knowledge_base_not_indexed_returns_safe_message(
             return 0
 
     monkeypatch.setattr(
-        "apps.assistant.services.get_chroma_client",
+        "apps.assistant.agent.runner.get_chroma_client",
         lambda: object(),
     )
     monkeypatch.setattr(
-        "apps.assistant.services.get_collection",
+        "apps.assistant.agent.runner.get_collection",
         lambda _client: EmptyCollection(),
     )
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "SLA policy?"},
         format="json",
@@ -233,17 +216,22 @@ def test_chat_knowledge_base_not_indexed_returns_safe_message(
 
 @pytest.mark.django_db
 def test_chat_retrieval_failure_returns_safe_message(
-    api_client: APIClient,
-    requestor_user: User,
+    assistant_api_client: APIClient,
+    mock_tool_calling_client: MagicMock,
+    fake_mcp_stdio: object,
     indexed_chroma: None,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def boom(_query: str) -> list:
+    def boom(_query: str) -> list[RetrievedChunk]:
         raise ValueError("sentence-transformers model path invalid")
 
-    monkeypatch.setattr("apps.assistant.services.retrieve", boom)
-    api_client.force_authenticate(user=requestor_user)
-    response = api_client.post(
+    monkeypatch.setattr("apps.assistant.agent.rag_path.retrieve", boom)
+    mock_tool_calling_client.generate_turn.return_value = LlmToolTurn(
+        text="",
+        tool_calls=[ToolCall(name="search_knowledge", args={"query": "SLA"})],
+    )
+
+    response = assistant_api_client.post(
         reverse("assistant-chat"),
         {"message": "SLA policy?"},
         format="json",
@@ -252,3 +240,47 @@ def test_chat_retrieval_failure_returns_safe_message(
     detail = response.data["errors"]["detail"]
     assert detail == USER_MESSAGE_UNAVAILABLE
     assert "sentence-transformers" not in detail
+
+
+@pytest.mark.django_db
+def test_chat_confirm_pending_executes_mcp_write(
+    assistant_api_client: APIClient,
+    requestor_user: User,
+    mock_llm: MagicMock,
+    fake_mcp_stdio: object,
+    indexed_chroma: None,
+) -> None:
+    from apps.assistant.models import Conversation
+    from apps.assistant.tests.conftest import _FakeMcpSession
+
+    conversation = Conversation.objects.create(
+        title="Confirm via API",
+        created_by=requestor_user,
+        updated_by=requestor_user,
+    )
+    conversation.pending_action = {
+        "tool": "create_ticket",
+        "arguments": {
+            "title": "VPN down",
+            "description": "VPN down",
+            "priority": "medium",
+        },
+        "summary": "Create ticket?",
+    }
+    conversation.save(update_fields=["pending_action"])
+
+    mcp: _FakeMcpSession = fake_mcp_stdio  # type: ignore[assignment]
+    response = assistant_api_client.post(
+        reverse("assistant-chat"),
+        {
+            "message": "",
+            "conversation_id": conversation.pk,
+            "confirm_pending": True,
+        },
+        format="json",
+    )
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["data"]["requires_confirmation"] is False
+    conversation.refresh_from_db()
+    assert conversation.pending_action is None
+    assert any(call[0] == "create_ticket" for call in mcp.calls)

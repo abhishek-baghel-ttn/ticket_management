@@ -5,6 +5,8 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.assistant.llm_tool_calling import (
     set_tool_calling_client,
@@ -55,6 +57,33 @@ def fake_mcp_stdio(monkeypatch: pytest.MonkeyPatch) -> _FakeMcpSession:
         lambda: None,
     )
     return fake
+
+
+@pytest.fixture
+def api_client() -> APIClient:
+    return APIClient()
+
+
+@pytest.fixture
+def requestor_user(db: None) -> User:
+    return User.objects.create_user(
+        email="requestor@example.com",
+        password="changeme123",
+        name="Emily Carter",
+        role=User.Role.REQUESTOR,
+    )
+
+
+@pytest.fixture
+def assistant_api_client(
+    api_client: APIClient,
+    requestor_user: User,
+) -> APIClient:
+    """Authenticated client with Bearer JWT (same as React chat)."""
+    access = str(RefreshToken.for_user(requestor_user).access_token)
+    api_client.force_authenticate(user=requestor_user)
+    api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+    return api_client
 
 
 @pytest.fixture

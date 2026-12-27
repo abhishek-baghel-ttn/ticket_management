@@ -8,23 +8,6 @@ from rest_framework.test import APIClient
 from apps.users.models import User
 
 
-@pytest.fixture
-def api_client() -> APIClient:
-    """Unauthenticated API client."""
-    return APIClient()
-
-
-@pytest.fixture
-def requestor_user(db: None) -> User:
-    """Requestor user for assistant API tests."""
-    return User.objects.create_user(
-        email="requestor@example.com",
-        password="changeme123",
-        name="Emily Carter",
-        role=User.Role.REQUESTOR,
-    )
-
-
 @pytest.mark.django_db
 def test_assistant_status_requires_auth(api_client: APIClient) -> None:
     """Unauthenticated calls are rejected."""

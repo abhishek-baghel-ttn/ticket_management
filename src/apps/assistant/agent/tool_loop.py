@@ -22,6 +22,7 @@ from apps.assistant.agent.tool_schemas import (
 )
 from apps.assistant.agent.write_prepare import prepare_write_action
 from apps.assistant.chat_types import SourceCitation
+from apps.assistant.exceptions import RetrievalError
 from apps.assistant.llm_tool_calling import (
     LlmToolTurn,
     ToolCallingClient,
@@ -58,7 +59,10 @@ class _LoopScratch:
 def _run_knowledge_search(
     query: str,
 ) -> tuple[dict[str, Any], list[SourceCitation], bool]:
-    chunks = retrieve_chunks(query)
+    try:
+        chunks = retrieve_chunks(query)
+    except Exception as exc:  # noqa: BLE001 — Chroma / embeddings
+        raise RetrievalError(f"Retrieval failed: {exc!s}") from exc
     if not chunks:
         return (
             {"ok": True, "chunks": [], "message": ABSTENTION_MESSAGE},
