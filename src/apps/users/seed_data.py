@@ -24,6 +24,18 @@ SEED_USERS: list[SeedUserData] = [
         "is_staff": False,
     },
     {
+        "email": "priya.sharma@example.com",
+        "name": "Priya Sharma",
+        "role": User.Role.REQUESTOR,
+        "is_staff": False,
+    },
+    {
+        "email": "james.lee@example.com",
+        "name": "James Lee",
+        "role": User.Role.REQUESTOR,
+        "is_staff": False,
+    },
+    {
         "email": "agent@example.com",
         "name": "Marcus Johnson",
         "role": User.Role.AGENT,
